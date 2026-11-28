@@ -3,20 +3,20 @@
 # Author: dungaipro2025
 # DontUseFBInk
 # ============================================================
-# update.sh
-# Script tự động cập nhật dashboard trên Kindle PPW3 (WinterBreak)
-#
-# Có thể chạy theo 2 cách:
-#   1. Copy vào /mnt/us/documents/update.sh (hiện như Scriptlet ở Library, bấm để chạy tay)
-#   2. Copy vào /mnt/us/extensions/dashboard/update.sh + chạy qua crontab
+# update.sh — Test tai & hien thi dashboard 20 giay roi ve Library
+# Log chi tiet luu tai: /mnt/us/dashboard.log
 # ============================================================
 
-# ── CẤU HÌNH ────────────────────────────────────────────────────────────────
-GITHUB_USER="dungaipro2025"
-REPO_NAME="kindle-dashboard"
-IMAGE_URL="https://${GITHUB_USER}.github.io/${REPO_NAME}/output/dashboard.png"
+IMAGE_URL="https://dungaipro2025.github.io/kindle-dashboard/output/dashboard.png"
+LOG_FILE="/mnt/us/dashboard.log"
+TMP_DIR="/tmp/kindle_dashboard"
+IMG_FILE="${TMP_DIR}/dashboard.png"
 
-# Tìm FBInk (WinterBreak đặt sẵn ở /mnt/us/libkh/bin/fbink)
+mkdir -p "$TMP_DIR"
+: > "$LOG_FILE"
+log() { echo "[$(date '+%H:%M:%S')] $1" >> "$LOG_FILE" 2>&1; }
+
+# Tim FBInk
 FBINK=""
 for p in /mnt/us/libkh/bin/fbink /usr/bin/fbink /mnt/us/fbink; do
     if [ -x "$p" ]; then
@@ -26,65 +26,87 @@ for p in /mnt/us/libkh/bin/fbink /usr/bin/fbink /mnt/us/fbink; do
 done
 
 if [ -z "$FBINK" ]; then
+    log "LOI: Khong tim thay fbink"
     exit 1
 fi
 
-TMP_DIR="/tmp/kindle_dashboard"
-IMG_FILE="${TMP_DIR}/dashboard.png"
-REFRESH_COUNTER_FILE="${TMP_DIR}/refresh_count"
-FULL_REFRESH_EVERY=10
+msg() {
+    "$FBINK" -c -f -m -y 10 "$1" >/dev/null 2>&1
+    log "$1"
+}
 
-mkdir -p "$TMP_DIR"
-log() { echo "[$(date '+%H:%M:%S')] $1" >> "${TMP_DIR}/dashboard.log" 2>&1; }
+log "=== Bat dau test Kindle Dashboard ==="
+log "FBINK=$FBINK"
+log "CURL=$(command -v curl 2>/dev/null) | WGET=$(command -v wget 2>/dev/null)"
 
-log "=== Bắt đầu cập nhật dashboard ==="
+# 1. Bat Wi-Fi
+msg "1/3 Dang bat Wi-Fi..."
+lipc-set-prop com.lab126.cmd wirelessEnable 1 >> "$LOG_FILE" 2>&1
+lipc-set-prop com.lab126.wifid enable 1 >> "$LOG_FILE" 2>&1
 
-# ── BẬT WiFi ────────────────────────────────────────────────────────────────
-log "Bật WiFi..."
-lipc-set-prop com.lab126.wifid enable 1
-sleep 8
-
-# Kiểm tra kết nối
-if ! wget -q --spider "http://www.gstatic.com/generate_204" 2>/dev/null; then
-    log "CẢNH BÁO: Không có kết nối mạng."
-    lipc-set-prop com.lab126.wifid enable 0
-    exit 1
-fi
-
-# ── TẢI ẢNH ─────────────────────────────────────────────────────────────────
-log "Tải ảnh dashboard từ GitHub Pages..."
-if wget -q --timeout=15 --tries=2 \
-    --header="Cache-Control: no-cache" \
-    "$IMAGE_URL" -O "${IMG_FILE}.tmp"; then
-    mv "${IMG_FILE}.tmp" "$IMG_FILE"
-    log "Tải ảnh thành công: $(wc -c < "$IMG_FILE") bytes"
-else
-    log "LỖI: Không tải được ảnh."
-    lipc-set-prop com.lab126.wifid enable 0
-    exit 1
-fi
-
-# ── TẮT WiFi NGAY SAU KHI TẢI XONG ─────────────────────────────────────────
-log "Tắt WiFi..."
-lipc-set-prop com.lab126.wifid enable 0
-
-# ── HIỂN THỊ ẢNH ─────────────────────────────────────────────────────────────
-COUNTER=0
-if [ -f "$REFRESH_COUNTER_FILE" ]; then
-    COUNTER=$(cat "$REFRESH_COUNTER_FILE")
-fi
-COUNTER=$((COUNTER + 1))
-
-if [ "$COUNTER" -ge "$FULL_REFRESH_EVERY" ]; then
-    log "Full refresh xóa ghosting..."
-    echo "" | "$FBINK" -c -f
+# Cho Wi-Fi co ket noi (toi da 15 giay)
+i=0
+while [ $i -lt 15 ]; do
+    if ip route 2>/dev/null | grep -q "default"; then
+        break
+    fi
     sleep 1
-    COUNTER=0
+    i=$((i + 1))
+done
+log "Wi-Fi wait: ${i}s"
+
+# 2. Tai anh
+msg "2/3 Dang tai dashboard.png..."
+DL_OK=0
+
+# Thu curl truoc (ho tro HTTPS tot hon wget cua BusyBox)
+CURL_BIN=""
+for c in /mnt/us/libkh/bin/curl /usr/bin/curl curl; do
+    if command -v "$c" >/dev/null 2>&1; then
+        CURL_BIN="$c"
+        break
+    fi
+done
+
+if [ -n "$CURL_BIN" ]; then
+    log "Dung curl: $CURL_BIN"
+    if "$CURL_BIN" -fSLk --connect-timeout 15 --max-time 30 \
+        -H "Cache-Control: no-cache" \
+        "$IMAGE_URL" -o "${IMG_FILE}.tmp" >> "$LOG_FILE" 2>&1; then
+        mv "${IMG_FILE}.tmp" "$IMG_FILE"
+        DL_OK=1
+    else
+        log "curl that bai, ma loi=$?"
+    fi
 fi
 
-echo "$COUNTER" > "$REFRESH_COUNTER_FILE"
+# Fallback sang wget neu curl that bai
+if [ "$DL_OK" -eq 0 ]; then
+    log "Thu wget..."
+    if wget -q "$IMAGE_URL" -O "${IMG_FILE}.tmp" >> "$LOG_FILE" 2>&1; then
+        mv "${IMG_FILE}.tmp" "$IMG_FILE"
+        DL_OK=1
+    else
+        log "wget that bai, ma loi=$?"
+    fi
+fi
 
-log "Hiển thị ảnh lên màn hình E-ink..."
-"$FBINK" -c -f -g "file=${IMG_FILE},w=1072,h=1448"
+# Tat Wi-Fi sau khi tai
+lipc-set-prop com.lab126.cmd wirelessEnable 0 >> "$LOG_FILE" 2>&1
 
-log "=== Cập nhật hoàn tất ==="
+if [ "$DL_OK" -eq 0 ] || [ ! -s "$IMG_FILE" ]; then
+    msg "LOI TAI ANH! Xem /mnt/us/dashboard.log"
+    sleep 5
+    exit 1
+fi
+
+SIZE=$(wc -c < "$IMG_FILE")
+log "Tai thanh cong: ${SIZE} bytes"
+
+# 3. Hien thi anh len man hinh
+"$FBINK" -c -f -g "file=${IMG_FILE},w=1072,h=1448" >> "$LOG_FILE" 2>&1
+log "Da ve anh len man hinh. Giu 20 giay..."
+
+# Giu man hinh 20 giay de xem (neu thoat ngay, giao dien Kindle se ve de len)
+sleep 20
+log "=== Ket thuc test ==="
