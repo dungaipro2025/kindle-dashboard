@@ -54,9 +54,10 @@ done
 
 log "Worker khoi dong (FBINK=$FBINK, CURL=$CURL_BIN)"
 
-# Cho 2 giay roi tat GUI Kindle & tat screensaver
+# Cho 2 giay roi tat GUI Kindle, tat screensaver & tat den nen tiet kiem pin
 sleep 2
 lipc-set-prop com.lab126.powerd preventScreenSaver 1 >> "$LOG_FILE" 2>&1
+lipc-set-prop com.lab126.powerd flIntensity 0 >> "$LOG_FILE" 2>&1
 stop framework >> "$LOG_FILE" 2>&1 || true
 stop lab126_gui >> "$LOG_FILE" 2>&1 || true
 sleep 2
