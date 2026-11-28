@@ -1,6 +1,9 @@
 """
 calendar_fetcher.py
-Lấy sự kiện Google Calendar trong ngày hôm nay và ngày mai.
+Lấy sự kiện Lịch & Việc cần làm từ:
+  1. Google Calendar + Google Tasks API (nếu có GOOGLE_CREDENTIALS_JSON)
+  2. File data/todo.json & data/events.json (nếu có)
+  3. Dữ liệu mẫu nếu chưa cấu hình
 """
 import os
 import json
@@ -15,22 +18,24 @@ SCOPES = [
 ]
 
 TIMEZONE = pytz.timezone('Asia/Ho_Chi_Minh')
+DATA_DIR = os.path.join(os.path.dirname(__file__), '..', 'data')
 
 
 def get_credentials():
-    creds_json = os.environ.get('GOOGLE_CREDENTIALS_JSON', '')
+    creds_json = os.environ.get('GOOGLE_CREDENTIALS_JSON', '').strip()
     if not creds_json:
         return None
     creds_data = json.loads(creds_json)
-    return service_account.Credentials.from_service_account_info(
-        creds_data, scopes=SCOPES
-    )
+    return service_account.Credentials.from_service_account_info(creds_data, scopes=SCOPES)
 
 
 def get_today_events(calendar_id='primary'):
-    """Trả về list các sự kiện hôm nay, sắp xếp theo giờ."""
     creds = get_credentials()
     if not creds:
+        ev_file = os.path.join(DATA_DIR, 'events.json')
+        if os.path.exists(ev_file):
+            with open(ev_file, 'r', encoding='utf-8') as f:
+                return json.load(f)
         return _mock_events()
 
     service = build('calendar', 'v3', credentials=creds)
@@ -50,27 +55,30 @@ def get_today_events(calendar_id='primary'):
     events = []
     for item in events_result.get('items', []):
         start = item['start'].get('dateTime', item['start'].get('date', ''))
-        # Parse giờ
+        is_past = False
         try:
             dt = datetime.datetime.fromisoformat(start.replace('Z', '+00:00'))
             dt = dt.astimezone(TIMEZONE)
             time_str = dt.strftime('%H:%M')
+            is_past = dt < now
         except Exception:
             time_str = 'Cả ngày'
 
         events.append({
             'time': time_str,
             'title': item.get('summary', '(Không có tiêu đề)'),
-            'is_past': dt < now if time_str != 'Cả ngày' else False,
+            'is_past': is_past,
         })
-
     return events
 
 
 def get_tasks():
-    """Trả về danh sách việc cần làm chưa xong từ Google Tasks."""
     creds = get_credentials()
     if not creds:
+        todo_file = os.path.join(DATA_DIR, 'todo.json')
+        if os.path.exists(todo_file):
+            with open(todo_file, 'r', encoding='utf-8') as f:
+                return json.load(f)
         return _mock_tasks()
 
     service = build('tasks', 'v1', credentials=creds)
@@ -78,36 +86,41 @@ def get_tasks():
     if not tasklists.get('items'):
         return []
 
+    now = datetime.datetime.now(TIMEZONE).date()
     tasklist_id = tasklists['items'][0]['id']
     tasks_result = service.tasks().list(
         tasklist=tasklist_id,
         showCompleted=False,
-        maxResults=8,
+        maxResults=10,
     ).execute()
 
     tasks = []
     for item in tasks_result.get('items', []):
+        due = item.get('due', '')
+        overdue = False
+        if due:
+            try:
+                due_date = datetime.date.fromisoformat(due[:10])
+                overdue = due_date < now
+            except Exception:
+                pass
         tasks.append({
             'title': item.get('title', ''),
-            'due': item.get('due', ''),
-            'notes': item.get('notes', ''),
+            'overdue': overdue,
         })
     return tasks
 
 
 def _mock_events():
-    """Dữ liệu mẫu khi chưa cấu hình Google API."""
     return [
         {'time': '09:00', 'title': 'Họp team sáng', 'is_past': True},
-        {'time': '14:00', 'title': 'Review code', 'is_past': False},
-        {'time': '17:00', 'title': 'Gym', 'is_past': False},
+        {'time': '14:30', 'title': 'Review code dự án', 'is_past': False},
     ]
 
 
 def _mock_tasks():
-    """Dữ liệu mẫu khi chưa cấu hình Google API."""
     return [
-        {'title': 'Viết báo cáo tuần', 'due': '', 'notes': ''},
-        {'title': 'Setup Kindle Dashboard', 'due': '', 'notes': ''},
-        {'title': 'Mua sắm cuối tuần', 'due': '', 'notes': ''},
+        {'title': 'Hoàn thành báo cáo tuần', 'overdue': True},
+        {'title': 'Cấu hình nối dữ liệu Antigravity', 'overdue': False},
+        {'title': 'Đọc 20 trang sách buổi tối', 'overdue': False},
     ]

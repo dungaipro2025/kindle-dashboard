@@ -44,7 +44,9 @@ jobs:
           TODO_SOURCE: ${{ secrets.TODO_SOURCE }}
           AGY_QUOTA_ENDPOINT: ${{ secrets.AGY_QUOTA_ENDPOINT }}
           WEATHER_API_KEY: ${{ secrets.WEATHER_API_KEY }}
-          CITY: ${{ secrets.CITY }}
+          CITY: ${{ vars.CITY || 'TP. Hồ Chí Minh' }}
+          DASH_LAT: ${{ vars.DASH_LAT || '10.8231' }}
+          DASH_LON: ${{ vars.DASH_LON || '106.6297' }}
         run: python renderer/render.py
 
       - name: Commit and push output image
