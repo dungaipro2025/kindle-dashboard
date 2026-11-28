@@ -1,0 +1,38 @@
+# .gitignore — Kindle Dashboard
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+venv/
+.venv/
+
+# Secrets (KHÔNG COMMIT)
+*.json
+!package.json
+secrets/
+
+# Local output (sẽ được generate bởi GitHub Actions)
+# KHÔNG ignore output/ vì GitHub Pages cần nó
+# output/dashboard.png  ← được commit bởi Actions
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Local Kindle jailbreak downloads (KHÔNG PUSH LÊN REPO)
+KUAL-*/
+kual-*/
+PEKI/
+WinterBreak*/
+*.tar
+*.tar.gz
+*.tar.xz
+*.zip
+*.bin

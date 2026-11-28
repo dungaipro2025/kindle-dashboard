@@ -1,0 +1,56 @@
+name: Render Kindle Dashboard
+
+on:
+  schedule:
+    # Mỗi 1 tiếng, từ 6:00 - 23:00 (UTC+7 = UTC-7h, nên cron UTC là 23:00-16:00)
+    - cron: '0 23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 * * *'
+  workflow_dispatch:  # Cho phép chạy tay
+
+permissions:
+  contents: write  # Cần để push ảnh lên repo
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('renderer/requirements.txt') }}
+
+      - name: Install dependencies
+        run: pip install -r renderer/requirements.txt
+
+      - name: Download Vietnamese font (Noto Sans)
+        run: |
+          mkdir -p assets/fonts
+          if [ ! -f assets/fonts/NotoSans-Regular.ttf ]; then
+            wget -q "https://github.com/notofonts/notofonts.github.io/raw/main/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf" -O assets/fonts/NotoSans-Regular.ttf
+            wget -q "https://github.com/notofonts/notofonts.github.io/raw/main/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf" -O assets/fonts/NotoSans-Bold.ttf
+          fi
+
+      - name: Render dashboard image
+        env:
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+          TODO_SOURCE: ${{ secrets.TODO_SOURCE }}
+          AGY_QUOTA_ENDPOINT: ${{ secrets.AGY_QUOTA_ENDPOINT }}
+          WEATHER_API_KEY: ${{ secrets.WEATHER_API_KEY }}
+          CITY: ${{ secrets.CITY }}
+        run: python renderer/render.py
+
+      - name: Commit and push output image
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add output/dashboard.png output/last_updated.txt
+          git diff --staged --quiet || git commit -m "🔄 Auto-render dashboard $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push
