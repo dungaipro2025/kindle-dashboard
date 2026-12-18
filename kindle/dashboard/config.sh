@@ -4,12 +4,12 @@
 IMAGE_URL="https://dungaipro2025.github.io/kindle-dashboard/output/dashboard.png"
 
 # Bao nhiêu phút làm mới một lần ban ngày (tối thiểu 5)
-INTERVAL_MIN=30
+INTERVAL_MIN=60
 
 # Ban đêm làm mới thưa hơn để tiết kiệm pin (giờ theo đồng hồ Kindle, 0–23).
 # Đặt NIGHT_START=NIGHT_END để tắt chế độ này.
-NIGHT_START=23
-NIGHT_END=6
+NIGHT_START=22
+NIGHT_END=7
 # Ban đêm bao nhiêu phút làm mới một lần (0 = ngủ thẳng tới NIGHT_END)
 NIGHT_INTERVAL_MIN=0
 
