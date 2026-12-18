@@ -11,7 +11,13 @@ venv/
 # Secrets (KHÔNG COMMIT)
 *.json
 !package.json
+!data/quota.json
 secrets/
+.kindle-dashboard.env
+
+# Downloaded fonts & logs
+assets/fonts/
+scripts/*.log
 
 # Local output (sẽ được generate bởi GitHub Actions)
 # KHÔNG ignore output/ vì GitHub Pages cần nó

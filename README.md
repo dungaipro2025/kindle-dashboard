@@ -94,6 +94,26 @@ sh /mnt/us/extensions/dashboard/setup_cron.sh
 sh /mnt/us/extensions/dashboard/update.sh
 ```
 
+### Bước 8 — Đồng bộ dữ liệu Antigravity Quota thực tế (`agy usage --json`)
+
+Script `scripts/sync_quota.py` chỉ dùng thư viện chuẩn Python (không cần cài thêm package), tự động đọc quota thực tế từ `agy usage --json`, ghi vào `data/quota.json` và đẩy lên GitHub khi có thay đổi (GitHub Actions sẽ tự render lại ảnh ngay).
+
+**Trên Windows (Task Scheduler mỗi 30 phút):**
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup_windows_task.ps1
+```
+
+**Trên Linux VPS 24/7 (cron mỗi 30 phút):**
+```bash
+# Cài & đăng nhập agy trước trên VPS
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+agy   # đăng nhập một lần
+
+# (Khuyến nghị) tạo ~/.kindle-dashboard.env nếu đẩy qua GitHub API thay vì git SSH/HTTPS:
+# GITHUB_TOKEN=github_pat_xxx
+bash scripts/setup_vps_cron.sh
+```
+
 ---
 
 ## 📁 Cấu Trúc Thư Mục

@@ -13,7 +13,12 @@ import datetime
 import pytz
 from PIL import Image, ImageDraw, ImageFont
 
-from calendar_fetcher import get_today_events, get_tasks
+from calendar_fetcher import (
+    get_today_events,
+    get_tasks,
+    has_real_calendar_data,
+    has_real_tasks_data,
+)
 from quota_fetcher import get_agy_quota
 from weather_fetcher import get_weather
 from lunar_vi import get_lunar_today
@@ -63,6 +68,11 @@ def load_fonts():
             'quota_sub':  ImageFont.truetype(FONT_REGULAR, 26),
             'quota_sm_n': ImageFont.truetype(FONT_BOLD, 29),
             'quota_sm_p': ImageFont.truetype(FONT_BOLD, 34),
+            'card_title': ImageFont.truetype(FONT_BOLD, 32),
+            'card_sub':   ImageFont.truetype(FONT_REGULAR, 23),
+            'bucket_lbl': ImageFont.truetype(FONT_BOLD, 28),
+            'bucket_pct': ImageFont.truetype(FONT_BOLD, 36),
+            'bucket_sub': ImageFont.truetype(FONT_REGULAR, 24),
             'section':    ImageFont.truetype(FONT_BOLD, 30),
             'section_r':  ImageFont.truetype(FONT_REGULAR, 26),
             'item':       ImageFont.truetype(FONT_REGULAR, 33),
@@ -77,7 +87,8 @@ def load_fonts():
         return {k: d for k in [
             'top', 'clock', 'date_sub', 'lunar', 'temp', 'weather', 'aqi',
             'quota_hdr', 'quota_big', 'quota_lbl', 'quota_sub', 'quota_sm_n',
-            'quota_sm_p', 'section', 'section_r', 'item', 'item_time', 'badge',
+            'quota_sm_p', 'card_title', 'card_sub', 'bucket_lbl', 'bucket_pct',
+            'bucket_sub', 'section', 'section_r', 'item', 'item_time', 'badge',
             'quote', 'footer'
         ]}
 
@@ -118,13 +129,189 @@ def draw_badge(draw, x, y, text, font, fill=GRAY_DARK, text_fill=BG, pad_x=14, p
     return bw, bh
 
 
+def _status_colors(status):
+    """Màu badge E-ink theo trạng thái quota."""
+    if status == 'Sắp hết':
+        return FG, BG
+    if status == 'Cân đối':
+        return GRAY_MID, BG
+    return GRAY_LIGHT, FG
+
+
+def draw_expanded_quota(draw, fonts, quota, y_start, y_limit, margin):
+    """Vẽ khối AI Quota mở rộng chi tiết khi chưa nối Lịch & Việc cần làm."""
+    y = y_start
+    content_w = WIDTH - 2 * margin
+
+    # Tiêu đề + Plan badge + Thời gian đồng bộ
+    q_title = quota.get('title', 'Antigravity Quota').upper()
+    draw.text((margin, y), q_title, font=fonts['quota_hdr'], fill=FG)
+    title_w = draw.textlength(q_title, font=fonts['quota_hdr'])
+
+    plan_tier = (quota.get('plan_tier') or '').strip()
+    if plan_tier:
+        draw_badge(
+            draw, margin + title_w + 16, y + 1,
+            plan_tier.upper(), fonts['badge'],
+            fill=GRAY_DARK, text_fill=BG, pad_x=12, pad_y=5,
+        )
+
+    if quota.get('is_mock'):
+        qt_str = 'chưa nối dữ liệu thực'
+    else:
+        q_time = quota.get('updated_at') or ''
+        q_date = quota.get('updated_date') or ''
+        qt_str = f"đồng bộ lúc {q_time}" + (f" · {q_date}" if q_date else "")
+    qt_w = draw.textlength(qt_str, font=fonts['section_r'])
+    draw.text((WIDTH - margin - qt_w, y + 4), qt_str, font=fonts['section_r'], fill=GRAY_MID)
+    y += 46
+
+    # Hero block: số % lớn + tóm tắt bên phải + thanh tiến trình lớn
+    main_q = quota['main']
+    pct_str = f"{main_q['percent']}%"
+    draw.text((margin, y - 10), pct_str, font=fonts['quota_big'], fill=FG)
+    pct_w = draw.textlength(pct_str, font=fonts['quota_big'])
+
+    info_x = max(margin + 320, int(margin + pct_w + 34))
+    label_txt = main_q.get('label', 'TRUNG BÌNH TUẦN')
+    draw.text((info_x, y + 6), label_txt, font=fonts['quota_lbl'], fill=FG)
+
+    status_txt = main_q.get('status', '')
+    if status_txt:
+        lbl_w = draw.textlength(label_txt, font=fonts['quota_lbl'])
+        b_fill, b_txt = _status_colors(status_txt)
+        badge_x = info_x + lbl_w + 16
+        if badge_x + 130 <= WIDTH - margin:
+            draw_badge(draw, badge_x, y + 6, status_txt, fonts['badge'], fill=b_fill, text_fill=b_txt, pad_x=12, pad_y=5)
+        else:
+            draw.text((info_x, y + 44), status_txt, font=fonts['quota_sub'], fill=GRAY_DARK)
+
+    sub_y = y + 48
+    if main_q.get('remain_str'):
+        rem_txt = truncate_text(main_q['remain_str'], fonts['quota_sub'], WIDTH - margin - info_x, draw)
+        draw.text((info_x, sub_y), rem_txt, font=fonts['quota_sub'], fill=GRAY_DARK)
+        sub_y += 34
+    if main_q.get('reset_str'):
+        rst_txt = truncate_text(f"Gần nhất: {main_q['reset_str']}", fonts['quota_sub'], WIDTH - margin - info_x, draw)
+        draw.text((info_x, sub_y), rst_txt, font=fonts['quota_sub'], fill=GRAY_MID)
+
+    y += 152
+    draw_pill_bar(draw, margin, y, content_w, 36, main_q['percent'], show_ticks=True)
+    y += 56
+
+    credits = quota.get('credits')
+    bottom_reserve = 56 if credits else 12
+    avail_h = y_limit - bottom_reserve - y
+
+    groups = quota.get('groups') or []
+    if groups:
+        max_groups = min(len(groups), 4)
+        groups_to_draw = groups[:max_groups]
+        gap = 24 if len(groups_to_draw) <= 2 else 16
+        total_buckets = sum(len(g.get('buckets', [])) for g in groups_to_draw)
+        # Tính chiều cao card cân đối với khoảng trống hiện có
+        n_groups = len(groups_to_draw)
+        max_card_h = (avail_h - gap * (n_groups - 1)) // n_groups
+
+        for g in groups_to_draw:
+            buckets = g.get('buckets', [])[:3]
+            n_b = max(1, len(buckets))
+            has_models = bool(g.get('models'))
+            header_h = 84 if has_models else 54
+            pad_bottom = 18
+            bucket_slot = min(132, max(88, (max_card_h - header_h - pad_bottom) // n_b))
+            card_h = min(max_card_h, header_h + pad_bottom + n_b * bucket_slot)
+
+            # Khung card bo tròn
+            draw.rounded_rectangle(
+                [(margin, y), (WIDTH - margin, y + card_h)],
+                radius=18,
+                fill=BG,
+                outline=BORDER,
+                width=2,
+            )
+
+            pad_x = 26
+            inner_w = content_w - 2 * pad_x
+            cy = y + 16
+            draw.text((margin + pad_x, cy), g.get('name', 'Models'), font=fonts['card_title'], fill=FG)
+
+            # Badge nhỏ tóm tắt số hạn mức ở góc phải card
+            b_cnt_str = f"{len(buckets)} hạn mức"
+            bc_w = draw.textlength(b_cnt_str, font=fonts['card_sub'])
+            draw.text((WIDTH - margin - pad_x - bc_w, cy + 6), b_cnt_str, font=fonts['card_sub'], fill=GRAY_MID)
+
+            cy += 38
+            if has_models:
+                models_txt = truncate_text(g['models'], fonts['card_sub'], inner_w, draw)
+                draw.text((margin + pad_x, cy), models_txt, font=fonts['card_sub'], fill=GRAY_MID)
+                cy += 32
+            else:
+                cy += 4
+
+            draw.line([(margin + pad_x, cy), (WIDTH - margin - pad_x, cy)], fill=GRAY_LIGHT, width=2)
+            cy += 14
+
+            for b_idx, b in enumerate(buckets):
+                win_lbl = b.get('window_label') or b.get('name') or 'Hạn mức'
+                draw.text((margin + pad_x, cy), win_lbl, font=fonts['bucket_lbl'], fill=FG)
+
+                b_status = b.get('status', '')
+                if b_status:
+                    wl_w = draw.textlength(win_lbl, font=fonts['bucket_lbl'])
+                    bf, bt = _status_colors(b_status)
+                    draw_badge(draw, margin + pad_x + wl_w + 14, cy + 2, b_status, fonts['badge'], fill=bf, text_fill=bt, pad_x=10, pad_y=4)
+
+                bp_str = f"{b['percent']}%"
+                bp_w = draw.textlength(bp_str, font=fonts['bucket_pct'])
+                draw.text((WIDTH - margin - pad_x - bp_w, cy - 4), bp_str, font=fonts['bucket_pct'], fill=FG)
+
+                bar_y = cy + 38
+                draw_pill_bar(draw, margin + pad_x, bar_y, inner_w, 24, b['percent'], show_ticks=True)
+
+                sub_info = b.get('sub_info', '')
+                if sub_info:
+                    sub_txt = truncate_text(sub_info, fonts['bucket_sub'], inner_w, draw)
+                    draw.text((margin + pad_x, bar_y + 30), sub_txt, font=fonts['bucket_sub'], fill=GRAY_DARK)
+
+                cy += bucket_slot
+                if b_idx < len(buckets) - 1 and bucket_slot >= 110:
+                    draw.line([(margin + pad_x, cy - 10), (WIDTH - margin - pad_x, cy - 10)], fill=GRAY_LIGHT, width=1)
+
+            y += card_h + gap
+    else:
+        # Fallback danh sách phẳng sub_pools (hỗ trợ tối đa 6-8 pool)
+        pools = quota.get('sub_pools', [])[:8]
+        if pools:
+            row_h = min(118, max(78, avail_h // len(pools)))
+            for sp in pools:
+                draw.text((margin, y), sp['name'], font=fonts['quota_sm_n'], fill=FG)
+                sp_pct = f"{sp['percent']}%"
+                sp_w = draw.textlength(sp_pct, font=fonts['quota_sm_p'])
+                draw.text((WIDTH - margin - sp_w, y - 4), sp_pct, font=fonts['quota_sm_p'], fill=FG)
+                draw_pill_bar(draw, margin, y + 38, content_w, 22, sp['percent'], show_ticks=True)
+                if sp.get('sub_info'):
+                    sub_txt = truncate_text(sp['sub_info'], fonts['bucket_sub'], content_w, draw)
+                    draw.text((margin, y + 66), sub_txt, font=fonts['bucket_sub'], fill=GRAY_DARK)
+                y += row_h
+
+    if credits:
+        c_str = truncate_text(f"AI Credits: {credits}", fonts['section_r'], content_w, draw)
+        draw.text((margin, y_limit - 40), c_str, font=fonts['section_r'], fill=GRAY_DARK)
+
+
 def render_dashboard():
     now = datetime.datetime.now(TIMEZONE)
     lunar = get_lunar_today(now)
     weather = get_weather()
     quota = get_agy_quota()
-    tasks = get_tasks()
-    events = get_today_events()
+    show_cal_tasks = (
+        has_real_calendar_data()
+        or has_real_tasks_data()
+        or os.environ.get('FORCE_SHOW_CALENDAR', '') == '1'
+    )
+    tasks = get_tasks() if show_cal_tasks else []
+    events = get_today_events() if show_cal_tasks else []
 
     img = Image.new('L', (WIDTH, HEIGHT), color=BG)
     draw = ImageDraw.Draw(img)
@@ -168,101 +355,103 @@ def render_dashboard():
     draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=3)
     y += 20
 
-    # ── 3. KHỐI AI QUOTA (ANTIGRAVITY — PHONG CÁCH ẢNH 1) ───────────────────
-    q_title = quota.get('title', 'Antigravity Quota').upper()
-    draw.text((M, y), q_title, font=fonts['quota_hdr'], fill=FG)
-    q_time = quota.get('updated_at') or now.strftime('%H:%M')
-    qt_str = f"số liệu lúc {q_time}"
-    qt_w = draw.textlength(qt_str, font=fonts['section_r'])
-    draw.text((WIDTH - M - qt_w, y + 4), qt_str, font=fonts['section_r'], fill=GRAY_MID)
-    y += 42
-
-    main_q = quota['main']
-    pct_str = f"{main_q['percent']}%"
-    draw.text((M, y - 10), pct_str, font=fonts['quota_big'], fill=FG)
-
-    # Thông tin bên phải số % lớn
-    info_x = M + 350
-    draw.text((info_x, y + 8), main_q.get('label', 'TUẦN NÀY'), font=fonts['quota_lbl'], fill=FG)
-    draw.text((info_x, y + 46), main_q.get('status', ''), font=fonts['quota_lbl'], fill=GRAY_DARK)
-    if main_q.get('reset_str'):
-        draw.text((info_x, y + 86), main_q['reset_str'], font=fonts['quota_sub'], fill=GRAY_MID)
-    if main_q.get('remain_str'):
-        draw.text((info_x, y + 118), main_q['remain_str'], font=fonts['quota_sub'], fill=GRAY_MID)
-
-    y += 156
-    draw_pill_bar(draw, M, y, WIDTH - 2 * M, 34, main_q['percent'], show_ticks=True)
-    y += 42
-
-    # Thanh phụ (2 cột)
-    sub_pools = quota.get('sub_pools', [])[:2]
-    if sub_pools:
-        col_w = (WIDTH - 2 * M - 40) // 2
-        for idx, sp in enumerate(sub_pools):
-            sx = M + idx * (col_w + 40)
-            draw.text((sx, y), sp['name'], font=fonts['quota_sm_n'], fill=FG)
-            sp_pct = f"{sp['percent']}%"
-            sp_w = draw.textlength(sp_pct, font=fonts['quota_sm_p'])
-            draw.text((sx + col_w - sp_w, y - 4), sp_pct, font=fonts['quota_sm_p'], fill=FG)
-            draw_pill_bar(draw, sx, y + 40, col_w, 20, sp['percent'], show_ticks=False)
-            if sp.get('sub_info'):
-                sub_txt = truncate_text(sp['sub_info'], fonts['footer'], col_w, draw)
-                draw.text((sx, y + 66), sub_txt, font=fonts['footer'], fill=GRAY_MID)
-        y += 104
-
-    draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=3)
-    y += 20
-
-    # ── 4. KHỐI VIỆC CẦN LÀM ────────────────────────────────────────────────
-    overdue_cnt = sum(1 for t in tasks if t.get('overdue'))
-    summary = f"{len(tasks)} việc" + (f" · {overdue_cnt} quá hạn" if overdue_cnt else "")
-    draw.text((M, y), 'VIỆC CẦN LÀM', font=fonts['section'], fill=FG)
-    sw = draw.textlength(summary, font=fonts['section_r'])
-    draw.text((WIDTH - M - sw, y + 4), summary, font=fonts['section_r'], fill=GRAY_MID)
-    y += 42
-    draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=2)
-    y += 16
-
-    max_tasks = 4
-    if not tasks:
-        draw.text((M, y), 'Tất cả việc đã hoàn thành!', font=fonts['item'], fill=GRAY_MID)
-        y += 50
+    if not show_cal_tasks:
+        draw_expanded_quota(draw, fonts, quota, y, HEIGHT - 116, M)
     else:
-        for t in tasks[:max_tasks]:
-            # Checkbox bo tròn
-            draw.rounded_rectangle([(M, y + 6), (M + 28, y + 34)], radius=6, outline=FG, width=3)
-            max_tw = WIDTH - 2 * M - 50 - (135 if t.get('overdue') else 0)
-            title = truncate_text(t['title'], fonts['item'], max_tw, draw)
-            draw.text((M + 44, y), title, font=fonts['item'], fill=FG)
-            if t.get('overdue'):
-                bw, _ = draw_badge(draw, WIDTH - M - 120, y + 4, 'Quá hạn', fonts['badge'], fill=GRAY_DARK, text_fill=BG, pad_x=14, pad_y=6)
-            y += 52
-            draw.line([(M, y - 6), (WIDTH - M, y - 6)], fill=GRAY_LIGHT, width=2)
-        if len(tasks) > max_tasks:
-            draw.text((M, y), f"+ {len(tasks) - max_tasks} việc nữa", font=fonts['section_r'], fill=GRAY_MID)
-            y += 34
+        # ── 3. KHỐI AI QUOTA (ANTIGRAVITY — BỐ CỤC GỌN KHI CÓ LỊCH & VIỆC) ──
+        q_title = quota.get('title', 'Antigravity Quota').upper()
+        draw.text((M, y), q_title, font=fonts['quota_hdr'], fill=FG)
+        q_time = quota.get('updated_at') or now.strftime('%H:%M')
+        qt_str = f"số liệu lúc {q_time}"
+        qt_w = draw.textlength(qt_str, font=fonts['section_r'])
+        draw.text((WIDTH - M - qt_w, y + 4), qt_str, font=fonts['section_r'], fill=GRAY_MID)
+        y += 42
 
-    y += 10
-    draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=3)
-    y += 20
+        main_q = quota['main']
+        pct_str = f"{main_q['percent']}%"
+        draw.text((M, y - 10), pct_str, font=fonts['quota_big'], fill=FG)
 
-    # ── 5. KHỐI LỊCH HÔM NAY ────────────────────────────────────────────────
-    draw.text((M, y), 'LỊCH HÔM NAY', font=fonts['section'], fill=FG)
-    y += 42
-    draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=2)
-    y += 16
+        # Thông tin bên phải số % lớn
+        info_x = M + 350
+        draw.text((info_x, y + 8), main_q.get('label', 'TUẦN NÀY'), font=fonts['quota_lbl'], fill=FG)
+        draw.text((info_x, y + 46), main_q.get('status', ''), font=fonts['quota_lbl'], fill=GRAY_DARK)
+        if main_q.get('reset_str'):
+            draw.text((info_x, y + 86), main_q['reset_str'], font=fonts['quota_sub'], fill=GRAY_MID)
+        if main_q.get('remain_str'):
+            draw.text((info_x, y + 118), main_q['remain_str'], font=fonts['quota_sub'], fill=GRAY_MID)
 
-    if not events:
-        draw.text((M, y), 'Không có sự kiện nào hôm nay.', font=fonts['item'], fill=GRAY_MID)
-        y += 48
-    else:
-        for ev in events[:4]:
-            color = GRAY_MID if ev.get('is_past') else FG
-            draw.ellipse([(M, y + 14), (M + 12, y + 26)], fill=color)
-            draw.text((M + 26, y), ev['time'], font=fonts['item_time'], fill=color)
-            title = truncate_text(ev['title'], fonts['item'], WIDTH - 2 * M - 140, draw)
-            draw.text((M + 130, y), title, font=fonts['item'], fill=color)
+        y += 156
+        draw_pill_bar(draw, M, y, WIDTH - 2 * M, 34, main_q['percent'], show_ticks=True)
+        y += 42
+
+        # Thanh phụ (2 cột)
+        sub_pools = quota.get('sub_pools', [])[:2]
+        if sub_pools:
+            col_w = (WIDTH - 2 * M - 40) // 2
+            for idx, sp in enumerate(sub_pools):
+                sx = M + idx * (col_w + 40)
+                draw.text((sx, y), sp['name'], font=fonts['quota_sm_n'], fill=FG)
+                sp_pct = f"{sp['percent']}%"
+                sp_w = draw.textlength(sp_pct, font=fonts['quota_sm_p'])
+                draw.text((sx + col_w - sp_w, y - 4), sp_pct, font=fonts['quota_sm_p'], fill=FG)
+                draw_pill_bar(draw, sx, y + 40, col_w, 20, sp['percent'], show_ticks=False)
+                if sp.get('sub_info'):
+                    sub_txt = truncate_text(sp['sub_info'], fonts['footer'], col_w, draw)
+                    draw.text((sx, y + 66), sub_txt, font=fonts['footer'], fill=GRAY_MID)
+            y += 104
+
+        draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=3)
+        y += 20
+
+        # ── 4. KHỐI VIỆC CẦN LÀM ────────────────────────────────────────────
+        overdue_cnt = sum(1 for t in tasks if t.get('overdue'))
+        summary = f"{len(tasks)} việc" + (f" · {overdue_cnt} quá hạn" if overdue_cnt else "")
+        draw.text((M, y), 'VIỆC CẦN LÀM', font=fonts['section'], fill=FG)
+        sw = draw.textlength(summary, font=fonts['section_r'])
+        draw.text((WIDTH - M - sw, y + 4), summary, font=fonts['section_r'], fill=GRAY_MID)
+        y += 42
+        draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=2)
+        y += 16
+
+        max_tasks = 4
+        if not tasks:
+            draw.text((M, y), 'Tất cả việc đã hoàn thành!', font=fonts['item'], fill=GRAY_MID)
+            y += 50
+        else:
+            for t in tasks[:max_tasks]:
+                draw.rounded_rectangle([(M, y + 6), (M + 28, y + 34)], radius=6, outline=FG, width=3)
+                max_tw = WIDTH - 2 * M - 50 - (135 if t.get('overdue') else 0)
+                title = truncate_text(t['title'], fonts['item'], max_tw, draw)
+                draw.text((M + 44, y), title, font=fonts['item'], fill=FG)
+                if t.get('overdue'):
+                    draw_badge(draw, WIDTH - M - 120, y + 4, 'Quá hạn', fonts['badge'], fill=GRAY_DARK, text_fill=BG, pad_x=14, pad_y=6)
+                y += 52
+                draw.line([(M, y - 6), (WIDTH - M, y - 6)], fill=GRAY_LIGHT, width=2)
+            if len(tasks) > max_tasks:
+                draw.text((M, y), f"+ {len(tasks) - max_tasks} việc nữa", font=fonts['section_r'], fill=GRAY_MID)
+                y += 34
+
+        y += 10
+        draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=3)
+        y += 20
+
+        # ── 5. KHỐI LỊCH HÔM NAY ────────────────────────────────────────────
+        draw.text((M, y), 'LỊCH HÔM NAY', font=fonts['section'], fill=FG)
+        y += 42
+        draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=2)
+        y += 16
+
+        if not events:
+            draw.text((M, y), 'Không có sự kiện nào hôm nay.', font=fonts['item'], fill=GRAY_MID)
             y += 48
+        else:
+            for ev in events[:4]:
+                color = GRAY_MID if ev.get('is_past') else FG
+                draw.ellipse([(M, y + 14), (M + 12, y + 26)], fill=color)
+                draw.text((M + 26, y), ev['time'], font=fonts['item_time'], fill=color)
+                title = truncate_text(ev['title'], fonts['item'], WIDTH - 2 * M - 140, draw)
+                draw.text((M + 130, y), title, font=fonts['item'], fill=color)
+                y += 48
 
     # ── 6. FOOTER: TỤC NGỮ VIỆT NAM + TIMESTAMP ─────────────────────────────
     quote = PROVERBS_VI[now.timetuple().tm_yday % len(PROVERBS_VI)]

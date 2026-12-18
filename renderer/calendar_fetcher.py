@@ -29,6 +29,20 @@ def get_credentials():
     return service_account.Credentials.from_service_account_info(creds_data, scopes=SCOPES)
 
 
+def has_real_calendar_data():
+    """Trả về True khi đã cấu hình Google Credentials hoặc file data/events.json."""
+    return bool(os.environ.get('GOOGLE_CREDENTIALS_JSON', '').strip()) or os.path.exists(
+        os.path.join(DATA_DIR, 'events.json')
+    )
+
+
+def has_real_tasks_data():
+    """Trả về True khi đã cấu hình Google Credentials hoặc file data/todo.json."""
+    return bool(os.environ.get('GOOGLE_CREDENTIALS_JSON', '').strip()) or os.path.exists(
+        os.path.join(DATA_DIR, 'todo.json')
+    )
+
+
 def get_today_events(calendar_id='primary'):
     creds = get_credentials()
     if not creds:
