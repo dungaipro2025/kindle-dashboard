@@ -2,12 +2,12 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json",
   "is_mock": false,
-  "updated_at": "17:06",
-  "updated_date": "18/12/2026",
-  "updated_iso": "2026-12-18T17:06:35.715863+07:00",
+  "updated_at": "08:11",
+  "updated_date": "20/12/2026",
+  "updated_iso": "2026-12-20T08:11:25.331287+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
-    "percent": 66,
+    "percent": 62,
     "status": "Thoải mái",
     "reset_str": "đặt lại 22/12 21:19",
     "remain_str": "Thấp nhất: Claude & GPT (52%)",
@@ -17,31 +17,31 @@
     {
       "name": "Gemini Models",
       "raw_name": "Gemini Models",
-      "models": "Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen, Orchestrator (Neon), Orchestrator (Carbon)",
+      "models": "Gemini Neon, Gemini Carbon, Gemini Helium, Gemini Hydrogen, Orchestrator (Neon), Orchestrator (Carbon)",
       "buckets": [
         {
           "id": "gemini-weekly",
           "group": "Gemini Models",
           "window": "weekly",
           "window_label": "Chu kỳ tuần",
-          "percent": 79,
+          "percent": 72,
           "status": "Thoải mái",
           "reset_iso": "2026-12-22T14:19:39Z",
           "reset_str": "đặt lại 22/12 21:19",
-          "remain_str": "còn 4 ngày 4 giờ",
-          "sub_info": "đặt lại 22/12 21:19 · còn 4 ngày 4 giờ"
+          "remain_str": "còn 2 ngày 13 giờ",
+          "sub_info": "đặt lại 22/12 21:19 · còn 2 ngày 13 giờ"
         },
         {
           "id": "gemini-5h",
           "group": "Gemini Models",
           "window": "5h",
           "window_label": "Chu kỳ 5 giờ",
-          "percent": 93,
+          "percent": 99,
           "status": "Thoải mái",
-          "reset_iso": "2026-12-18T13:55:38Z",
-          "reset_str": "đặt lại hôm nay 20:55",
-          "remain_str": "còn 3 giờ 49 phút",
-          "sub_info": "đặt lại hôm nay 20:55 · còn 3 giờ 49 phút"
+          "reset_iso": "2026-12-20T06:10:59Z",
+          "reset_str": "đặt lại hôm nay 13:10",
+          "remain_str": "còn 4 giờ 59 phút",
+          "sub_info": "đặt lại hôm nay 13:10 · còn 4 giờ 59 phút"
         }
       ]
     },
@@ -59,8 +59,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-24T09:58:56Z",
           "reset_str": "đặt lại 24/12 16:58",
-          "remain_str": "còn 5 ngày 23 giờ",
-          "sub_info": "đặt lại 24/12 16:58 · còn 5 ngày 23 giờ"
+          "remain_str": "còn 4 ngày 8 giờ",
+          "sub_info": "đặt lại 24/12 16:58 · còn 4 ngày 8 giờ"
         },
         {
           "id": "3p-5h",
@@ -80,25 +80,25 @@
   "sub_pools": [
     {
       "name": "Gemini Models · Tuần",
-      "percent": 79,
+      "percent": 72,
       "status": "Thoải mái",
       "window": "weekly",
       "window_label": "Chu kỳ tuần",
       "reset_iso": "2026-12-22T14:19:39Z",
       "reset_str": "đặt lại 22/12 21:19",
-      "remain_str": "còn 4 ngày 4 giờ",
-      "sub_info": "đặt lại 22/12 21:19 · còn 4 ngày 4 giờ"
+      "remain_str": "còn 2 ngày 13 giờ",
+      "sub_info": "đặt lại 22/12 21:19 · còn 2 ngày 13 giờ"
     },
     {
       "name": "Gemini Models · 5 giờ",
-      "percent": 93,
+      "percent": 99,
       "status": "Thoải mái",
       "window": "5h",
       "window_label": "Chu kỳ 5 giờ",
-      "reset_iso": "2026-12-18T13:55:38Z",
-      "reset_str": "đặt lại hôm nay 20:55",
-      "remain_str": "còn 3 giờ 49 phút",
-      "sub_info": "đặt lại hôm nay 20:55 · còn 3 giờ 49 phút"
+      "reset_iso": "2026-12-20T06:10:59Z",
+      "reset_str": "đặt lại hôm nay 13:10",
+      "remain_str": "còn 4 giờ 59 phút",
+      "sub_info": "đặt lại hôm nay 13:10 · còn 4 giờ 59 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
@@ -108,8 +108,8 @@
       "window_label": "Chu kỳ tuần",
       "reset_iso": "2026-12-24T09:58:56Z",
       "reset_str": "đặt lại 24/12 16:58",
-      "remain_str": "còn 5 ngày 23 giờ",
-      "sub_info": "đặt lại 24/12 16:58 · còn 5 ngày 23 giờ"
+      "remain_str": "còn 4 ngày 8 giờ",
+      "sub_info": "đặt lại 24/12 16:58 · còn 4 ngày 8 giờ"
     },
     {
       "name": "Claude & GPT · 5 giờ",
