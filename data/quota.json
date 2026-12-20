@@ -2,9 +2,9 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json",
   "is_mock": false,
-  "updated_at": "23:09",
+  "updated_at": "23:40",
   "updated_date": "20/12/2026",
-  "updated_iso": "2026-12-20T23:09:46.991133+07:00",
+  "updated_iso": "2026-12-20T23:40:00.043821+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
     "percent": 58,
@@ -28,20 +28,20 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-22T14:19:39Z",
           "reset_str": "đặt lại 22/12 21:19",
-          "remain_str": "còn 1 ngày 22 giờ",
-          "sub_info": "đặt lại 22/12 21:19 · còn 1 ngày 22 giờ"
+          "remain_str": "còn 1 ngày 21 giờ",
+          "sub_info": "đặt lại 22/12 21:19 · còn 1 ngày 21 giờ"
         },
         {
           "id": "gemini-5h",
           "group": "Gemini Models",
           "window": "5h",
           "window_label": "Chu kỳ 5 giờ",
-          "percent": 94,
+          "percent": 90,
           "status": "Thoải mái",
           "reset_iso": "2026-12-20T19:15:58Z",
           "reset_str": "đặt lại ngày mai 02:15",
-          "remain_str": "còn 3 giờ 6 phút",
-          "sub_info": "đặt lại ngày mai 02:15 · còn 3 giờ 6 phút"
+          "remain_str": "còn 2 giờ 35 phút",
+          "sub_info": "đặt lại ngày mai 02:15 · còn 2 giờ 35 phút"
         }
       ]
     },
@@ -86,19 +86,19 @@
       "window_label": "Chu kỳ tuần",
       "reset_iso": "2026-12-22T14:19:39Z",
       "reset_str": "đặt lại 22/12 21:19",
-      "remain_str": "còn 1 ngày 22 giờ",
-      "sub_info": "đặt lại 22/12 21:19 · còn 1 ngày 22 giờ"
+      "remain_str": "còn 1 ngày 21 giờ",
+      "sub_info": "đặt lại 22/12 21:19 · còn 1 ngày 21 giờ"
     },
     {
       "name": "Gemini Models · 5 giờ",
-      "percent": 94,
+      "percent": 90,
       "status": "Thoải mái",
       "window": "5h",
       "window_label": "Chu kỳ 5 giờ",
       "reset_iso": "2026-12-20T19:15:58Z",
       "reset_str": "đặt lại ngày mai 02:15",
-      "remain_str": "còn 3 giờ 6 phút",
-      "sub_info": "đặt lại ngày mai 02:15 · còn 3 giờ 6 phút"
+      "remain_str": "còn 2 giờ 35 phút",
+      "sub_info": "đặt lại ngày mai 02:15 · còn 2 giờ 35 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
