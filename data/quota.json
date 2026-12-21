@@ -2,9 +2,9 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json",
   "is_mock": false,
-  "updated_at": "04:28",
+  "updated_at": "04:58",
   "updated_date": "22/12/2026",
-  "updated_iso": "2026-12-22T04:28:07.229039+07:00",
+  "updated_iso": "2026-12-22T04:58:14.903180+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
     "percent": 53,
@@ -28,8 +28,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-22T14:19:39Z",
           "reset_str": "đặt lại hôm nay 21:19",
-          "remain_str": "còn 16 giờ 51 phút",
-          "sub_info": "đặt lại hôm nay 21:19 · còn 16 giờ 51 phút"
+          "remain_str": "còn 16 giờ 21 phút",
+          "sub_info": "đặt lại hôm nay 21:19 · còn 16 giờ 21 phút"
         },
         {
           "id": "gemini-5h",
@@ -38,10 +38,10 @@
           "window_label": "Chu kỳ 5 giờ",
           "percent": 100,
           "status": "Thoải mái",
-          "reset_iso": "2026-12-22T02:28:06Z",
-          "reset_str": "đặt lại hôm nay 09:28",
+          "reset_iso": "2026-12-22T02:58:14Z",
+          "reset_str": "đặt lại hôm nay 09:58",
           "remain_str": "còn 4 giờ 59 phút",
-          "sub_info": "đặt lại hôm nay 09:28 · còn 4 giờ 59 phút"
+          "sub_info": "đặt lại hôm nay 09:58 · còn 4 giờ 59 phút"
         }
       ]
     },
@@ -86,8 +86,8 @@
       "window_label": "Chu kỳ tuần",
       "reset_iso": "2026-12-22T14:19:39Z",
       "reset_str": "đặt lại hôm nay 21:19",
-      "remain_str": "còn 16 giờ 51 phút",
-      "sub_info": "đặt lại hôm nay 21:19 · còn 16 giờ 51 phút"
+      "remain_str": "còn 16 giờ 21 phút",
+      "sub_info": "đặt lại hôm nay 21:19 · còn 16 giờ 21 phút"
     },
     {
       "name": "Gemini Models · 5 giờ",
@@ -95,10 +95,10 @@
       "status": "Thoải mái",
       "window": "5h",
       "window_label": "Chu kỳ 5 giờ",
-      "reset_iso": "2026-12-22T02:28:06Z",
-      "reset_str": "đặt lại hôm nay 09:28",
+      "reset_iso": "2026-12-22T02:58:14Z",
+      "reset_str": "đặt lại hôm nay 09:58",
       "remain_str": "còn 4 giờ 59 phút",
-      "sub_info": "đặt lại hôm nay 09:28 · còn 4 giờ 59 phút"
+      "sub_info": "đặt lại hôm nay 09:58 · còn 4 giờ 59 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
