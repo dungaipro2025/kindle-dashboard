@@ -2,12 +2,12 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json",
   "is_mock": false,
-  "updated_at": "23:11",
+  "updated_at": "23:42",
   "updated_date": "22/12/2026",
-  "updated_iso": "2026-12-22T23:11:58.089430+07:00",
+  "updated_iso": "2026-12-22T23:42:03.922459+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
-    "percent": 73,
+    "percent": 74,
     "status": "Thoải mái",
     "reset_str": "đặt lại 24/12 16:58",
     "remain_str": "Thấp nhất: Claude & GPT (52%)",
@@ -24,12 +24,12 @@
           "group": "Gemini Models",
           "window": "weekly",
           "window_label": "Chu kỳ tuần",
-          "percent": 94,
+          "percent": 95,
           "status": "Thoải mái",
           "reset_iso": "2026-12-29T14:19:39Z",
           "reset_str": "đặt lại 29/12 21:19",
-          "remain_str": "còn 6 ngày 22 giờ",
-          "sub_info": "đặt lại 29/12 21:19 · còn 6 ngày 22 giờ"
+          "remain_str": "còn 6 ngày 21 giờ",
+          "sub_info": "đặt lại 29/12 21:19 · còn 6 ngày 21 giờ"
         },
         {
           "id": "gemini-5h",
@@ -40,8 +40,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-22T18:34:14Z",
           "reset_str": "đặt lại ngày mai 01:34",
-          "remain_str": "còn 2 giờ 22 phút",
-          "sub_info": "đặt lại ngày mai 01:34 · còn 2 giờ 22 phút"
+          "remain_str": "còn 1 giờ 52 phút",
+          "sub_info": "đặt lại ngày mai 01:34 · còn 1 giờ 52 phút"
         }
       ]
     },
@@ -80,14 +80,14 @@
   "sub_pools": [
     {
       "name": "Gemini Models · Tuần",
-      "percent": 94,
+      "percent": 95,
       "status": "Thoải mái",
       "window": "weekly",
       "window_label": "Chu kỳ tuần",
       "reset_iso": "2026-12-29T14:19:39Z",
       "reset_str": "đặt lại 29/12 21:19",
-      "remain_str": "còn 6 ngày 22 giờ",
-      "sub_info": "đặt lại 29/12 21:19 · còn 6 ngày 22 giờ"
+      "remain_str": "còn 6 ngày 21 giờ",
+      "sub_info": "đặt lại 29/12 21:19 · còn 6 ngày 21 giờ"
     },
     {
       "name": "Gemini Models · 5 giờ",
@@ -97,8 +97,8 @@
       "window_label": "Chu kỳ 5 giờ",
       "reset_iso": "2026-12-22T18:34:14Z",
       "reset_str": "đặt lại ngày mai 01:34",
-      "remain_str": "còn 2 giờ 22 phút",
-      "sub_info": "đặt lại ngày mai 01:34 · còn 2 giờ 22 phút"
+      "remain_str": "còn 1 giờ 52 phút",
+      "sub_info": "đặt lại ngày mai 01:34 · còn 1 giờ 52 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
