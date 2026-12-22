@@ -2,12 +2,12 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json",
   "is_mock": false,
-  "updated_at": "22:41",
+  "updated_at": "23:11",
   "updated_date": "22/12/2026",
-  "updated_iso": "2026-12-22T22:41:07.319137+07:00",
+  "updated_iso": "2026-12-22T23:11:58.089430+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
-    "percent": 72,
+    "percent": 73,
     "status": "Thoải mái",
     "reset_str": "đặt lại 24/12 16:58",
     "remain_str": "Thấp nhất: Claude & GPT (52%)",
@@ -24,7 +24,7 @@
           "group": "Gemini Models",
           "window": "weekly",
           "window_label": "Chu kỳ tuần",
-          "percent": 93,
+          "percent": 94,
           "status": "Thoải mái",
           "reset_iso": "2026-12-29T14:19:39Z",
           "reset_str": "đặt lại 29/12 21:19",
@@ -36,12 +36,12 @@
           "group": "Gemini Models",
           "window": "5h",
           "window_label": "Chu kỳ 5 giờ",
-          "percent": 68,
+          "percent": 69,
           "status": "Thoải mái",
           "reset_iso": "2026-12-22T18:34:14Z",
           "reset_str": "đặt lại ngày mai 01:34",
-          "remain_str": "còn 2 giờ 53 phút",
-          "sub_info": "đặt lại ngày mai 01:34 · còn 2 giờ 53 phút"
+          "remain_str": "còn 2 giờ 22 phút",
+          "sub_info": "đặt lại ngày mai 01:34 · còn 2 giờ 22 phút"
         }
       ]
     },
@@ -59,8 +59,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-24T09:58:56Z",
           "reset_str": "đặt lại 24/12 16:58",
-          "remain_str": "còn 1 ngày 18 giờ",
-          "sub_info": "đặt lại 24/12 16:58 · còn 1 ngày 18 giờ"
+          "remain_str": "còn 1 ngày 17 giờ",
+          "sub_info": "đặt lại 24/12 16:58 · còn 1 ngày 17 giờ"
         },
         {
           "id": "3p-5h",
@@ -80,7 +80,7 @@
   "sub_pools": [
     {
       "name": "Gemini Models · Tuần",
-      "percent": 93,
+      "percent": 94,
       "status": "Thoải mái",
       "window": "weekly",
       "window_label": "Chu kỳ tuần",
@@ -91,14 +91,14 @@
     },
     {
       "name": "Gemini Models · 5 giờ",
-      "percent": 68,
+      "percent": 69,
       "status": "Thoải mái",
       "window": "5h",
       "window_label": "Chu kỳ 5 giờ",
       "reset_iso": "2026-12-22T18:34:14Z",
       "reset_str": "đặt lại ngày mai 01:34",
-      "remain_str": "còn 2 giờ 53 phút",
-      "sub_info": "đặt lại ngày mai 01:34 · còn 2 giờ 53 phút"
+      "remain_str": "còn 2 giờ 22 phút",
+      "sub_info": "đặt lại ngày mai 01:34 · còn 2 giờ 22 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
@@ -108,8 +108,8 @@
       "window_label": "Chu kỳ tuần",
       "reset_iso": "2026-12-24T09:58:56Z",
       "reset_str": "đặt lại 24/12 16:58",
-      "remain_str": "còn 1 ngày 18 giờ",
-      "sub_info": "đặt lại 24/12 16:58 · còn 1 ngày 18 giờ"
+      "remain_str": "còn 1 ngày 17 giờ",
+      "sub_info": "đặt lại 24/12 16:58 · còn 1 ngày 17 giờ"
     },
     {
       "name": "Claude & GPT · 5 giờ",
