@@ -2,12 +2,12 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json",
   "is_mock": false,
-  "updated_at": "12:21",
+  "updated_at": "12:52",
   "updated_date": "23/12/2026",
-  "updated_iso": "2026-12-23T12:21:15.047467+07:00",
+  "updated_iso": "2026-12-23T12:52:04.814697+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
-    "percent": 64,
+    "percent": 62,
     "status": "Thoải mái",
     "reset_str": "đặt lại ngày mai 16:58",
     "remain_str": "Thấp nhất: Claude & GPT (52%)",
@@ -24,7 +24,7 @@
           "group": "Gemini Models",
           "window": "weekly",
           "window_label": "Chu kỳ tuần",
-          "percent": 75,
+          "percent": 72,
           "status": "Thoải mái",
           "reset_iso": "2026-12-29T14:19:39Z",
           "reset_str": "đặt lại 29/12 21:19",
@@ -36,12 +36,12 @@
           "group": "Gemini Models",
           "window": "5h",
           "window_label": "Chu kỳ 5 giờ",
-          "percent": 83,
+          "percent": 74,
           "status": "Thoải mái",
           "reset_iso": "2026-12-23T06:35:05Z",
           "reset_str": "đặt lại hôm nay 13:35",
-          "remain_str": "còn 1 giờ 13 phút",
-          "sub_info": "đặt lại hôm nay 13:35 · còn 1 giờ 13 phút"
+          "remain_str": "còn 43 phút",
+          "sub_info": "đặt lại hôm nay 13:35 · còn 43 phút"
         }
       ]
     },
@@ -80,7 +80,7 @@
   "sub_pools": [
     {
       "name": "Gemini Models · Tuần",
-      "percent": 75,
+      "percent": 72,
       "status": "Thoải mái",
       "window": "weekly",
       "window_label": "Chu kỳ tuần",
@@ -91,14 +91,14 @@
     },
     {
       "name": "Gemini Models · 5 giờ",
-      "percent": 83,
+      "percent": 74,
       "status": "Thoải mái",
       "window": "5h",
       "window_label": "Chu kỳ 5 giờ",
       "reset_iso": "2026-12-23T06:35:05Z",
       "reset_str": "đặt lại hôm nay 13:35",
-      "remain_str": "còn 1 giờ 13 phút",
-      "sub_info": "đặt lại hôm nay 13:35 · còn 1 giờ 13 phút"
+      "remain_str": "còn 43 phút",
+      "sub_info": "đặt lại hôm nay 13:35 · còn 43 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
