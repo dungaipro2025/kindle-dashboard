@@ -1,6 +1,6 @@
 """
 quota_fetcher.py
-Lấy dữ liệu AI Quota (Antigravity / custom pools) từ:
+Lấy dữ liệu AI Quota (Antigravity / Claude Pro / custom pools) từ:
   1. AGY_QUOTA_ENDPOINT (URL JSON trên VPS hoặc tunnel)
   2. File tĩnh data/quota.json trong repo (nếu có)
   3. Dữ liệu mẫu nếu chưa cấu hình
@@ -24,6 +24,7 @@ def get_agy_quota():
       'main': {...},
       'groups': [...],
       'sub_pools': [...],
+      'claude_pro': {...},  # tùy chọn khi đã nối Claude Pro
     }
     """
     endpoint = os.environ.get('AGY_QUOTA_ENDPOINT', '').strip()
@@ -62,7 +63,7 @@ def _parse_iso_utc(ts_str):
         return None
 
 
-def _refresh_reset_strings(item, now_utc, now_vn):
+def _refresh_reset_strings(item, now_utc, now_vn, update_remain=True):
     """Cập nhật lại reset_str và remain_str theo thời điểm render hiện tại nếu có reset_iso."""
     reset_dt = _parse_iso_utc(item.get('reset_iso', ''))
     if not reset_dt:
@@ -92,12 +93,13 @@ def _refresh_reset_strings(item, now_utc, now_vn):
             remain_str = f"còn {max(1, mins)} phút"
 
     item['reset_str'] = reset_str
-    item['remain_str'] = remain_str
-    item['sub_info'] = f"{reset_str} · {remain_str}"
+    if update_remain:
+        item['remain_str'] = remain_str
+        item['sub_info'] = f"{reset_str} · {remain_str}"
 
 
 def _normalize(data, is_mock=False):
-    """Chuẩn hóa JSON từ endpoint hoặc data/quota.json, giữ đầy đủ groups & sub_pools."""
+    """Chuẩn hóa JSON từ endpoint hoặc data/quota.json, giữ đầy đủ groups, sub_pools và claude_pro."""
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_vn = now_utc.astimezone(TZ_VN)
 
@@ -109,6 +111,13 @@ def _normalize(data, is_mock=False):
                 _refresh_reset_strings(b, now_utc, now_vn)
         for sp in result.get('sub_pools', []):
             _refresh_reset_strings(sp, now_utc, now_vn)
+        cp = result.get('claude_pro')
+        if isinstance(cp, dict):
+            for b in cp.get('buckets', []):
+                _refresh_reset_strings(b, now_utc, now_vn)
+            cp_main = cp.get('main')
+            if isinstance(cp_main, dict) and cp_main.get('reset_iso'):
+                _refresh_reset_strings(cp_main, now_utc, now_vn, update_remain=False)
         return result
 
     # Format danh sách pools: {"pools": [{"name":..., "used":..., "limit":..., "reset_at":...}]}
