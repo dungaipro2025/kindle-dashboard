@@ -2,9 +2,9 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json + claude /usage",
   "is_mock": false,
-  "updated_at": "21:44",
+  "updated_at": "22:15",
   "updated_date": "24/12/2026",
-  "updated_iso": "2026-12-24T21:44:42.575356+07:00",
+  "updated_iso": "2026-12-24T22:15:22.530540+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
     "percent": 79,
@@ -38,10 +38,10 @@
           "window_label": "Chu kỳ 5 giờ",
           "percent": 100,
           "status": "Thoải mái",
-          "reset_iso": "2026-12-24T19:44:41Z",
-          "reset_str": "đặt lại ngày mai 02:44",
+          "reset_iso": "2026-12-24T20:15:21Z",
+          "reset_str": "đặt lại ngày mai 03:15",
           "remain_str": "còn 4 giờ 59 phút",
-          "sub_info": "đặt lại ngày mai 02:44 · còn 4 giờ 59 phút"
+          "sub_info": "đặt lại ngày mai 03:15 · còn 4 giờ 59 phút"
         }
       ]
     },
@@ -95,10 +95,10 @@
       "status": "Thoải mái",
       "window": "5h",
       "window_label": "Chu kỳ 5 giờ",
-      "reset_iso": "2026-12-24T19:44:41Z",
-      "reset_str": "đặt lại ngày mai 02:44",
+      "reset_iso": "2026-12-24T20:15:21Z",
+      "reset_str": "đặt lại ngày mai 03:15",
       "remain_str": "còn 4 giờ 59 phút",
-      "sub_info": "đặt lại ngày mai 02:44 · còn 4 giờ 59 phút"
+      "sub_info": "đặt lại ngày mai 03:15 · còn 4 giờ 59 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
@@ -128,9 +128,9 @@
     "plan_tier": "PRO",
     "source": "claude /usage",
     "is_mock": false,
-    "updated_at": "21:44",
+    "updated_at": "22:15",
     "updated_date": "24/12/2026",
-    "updated_iso": "2026-12-24T21:44:50.547695+07:00",
+    "updated_iso": "2026-12-24T22:15:30.692175+07:00",
     "main": {
       "label": "CÒN LẠI · 5 GIỜ",
       "percent": 96,
@@ -150,8 +150,8 @@
         "status": "Thoải mái",
         "reset_iso": "2026-12-24T18:00:00Z",
         "reset_str": "đặt lại ngày mai 01:00",
-        "remain_str": "còn 3 giờ 15 phút",
-        "sub_info": "đặt lại ngày mai 01:00 · còn 3 giờ 15 phút"
+        "remain_str": "còn 2 giờ 44 phút",
+        "sub_info": "đặt lại ngày mai 01:00 · còn 2 giờ 44 phút"
       },
       {
         "id": "claude-pro-weekly",
@@ -162,8 +162,8 @@
         "status": "Thoải mái",
         "reset_iso": "2026-12-31T05:00:00Z",
         "reset_str": "đặt lại 31/12 12:00",
-        "remain_str": "còn 6 ngày 14 giờ",
-        "sub_info": "đặt lại 31/12 12:00 · còn 6 ngày 14 giờ"
+        "remain_str": "còn 6 ngày 13 giờ",
+        "sub_info": "đặt lại 31/12 12:00 · còn 6 ngày 13 giờ"
       }
     ]
   }
