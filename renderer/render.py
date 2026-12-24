@@ -244,7 +244,8 @@ def draw_dual_quota(draw, fonts, quota, y_start, y_limit, margin):
     y2 = bottom + gap
     c_title = (claude.get('title') or 'CLAUDE PRO').upper()
     top = _draw_card(draw, fonts, c_title, _card_note(claude), y2, claude_h, margin, pad_x)
-    buckets = (claude.get('buckets') or [])[:3]
+    # Tuần trước, 5 giờ sau: cùng thứ tự với khung Antigravity
+    buckets = sorted((claude.get('buckets') or [])[:3], key=lambda b: b.get('window') == '5h')
     y0 = top + 8
     slot = (y2 + claude_h - 10 - y0) // max(1, len(buckets))
     tight = len(buckets) > 2
