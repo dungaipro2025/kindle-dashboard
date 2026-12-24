@@ -2,9 +2,9 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json + claude /usage",
   "is_mock": false,
-  "updated_at": "19:43",
+  "updated_at": "20:14",
   "updated_date": "24/12/2026",
-  "updated_iso": "2026-12-24T19:43:39.652788+07:00",
+  "updated_iso": "2026-12-24T20:14:02.181811+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
     "percent": 79,
@@ -38,10 +38,10 @@
           "window_label": "Chu kỳ 5 giờ",
           "percent": 100,
           "status": "Thoải mái",
-          "reset_iso": "2026-12-24T17:43:38Z",
-          "reset_str": "đặt lại ngày mai 00:43",
+          "reset_iso": "2026-12-24T18:14:01Z",
+          "reset_str": "đặt lại ngày mai 01:14",
           "remain_str": "còn 4 giờ 59 phút",
-          "sub_info": "đặt lại ngày mai 00:43 · còn 4 giờ 59 phút"
+          "sub_info": "đặt lại ngày mai 01:14 · còn 4 giờ 59 phút"
         }
       ]
     },
@@ -95,10 +95,10 @@
       "status": "Thoải mái",
       "window": "5h",
       "window_label": "Chu kỳ 5 giờ",
-      "reset_iso": "2026-12-24T17:43:38Z",
-      "reset_str": "đặt lại ngày mai 00:43",
+      "reset_iso": "2026-12-24T18:14:01Z",
+      "reset_str": "đặt lại ngày mai 01:14",
       "remain_str": "còn 4 giờ 59 phút",
-      "sub_info": "đặt lại ngày mai 00:43 · còn 4 giờ 59 phút"
+      "sub_info": "đặt lại ngày mai 01:14 · còn 4 giờ 59 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
@@ -128,30 +128,30 @@
     "plan_tier": "PRO",
     "source": "claude /usage",
     "is_mock": false,
-    "updated_at": "19:43",
+    "updated_at": "20:14",
     "updated_date": "24/12/2026",
-    "updated_iso": "2026-12-24T19:43:48.037316+07:00",
+    "updated_iso": "2026-12-24T20:14:10.393663+07:00",
     "main": {
-      "label": "CÒN LẠI · 5 GIỜ",
-      "percent": 95,
-      "used_percent": 5,
+      "label": "CÒN LẠI · TUẦN",
+      "percent": 99,
+      "used_percent": 1,
       "status": "Thoải mái",
-      "reset_iso": "2026-12-24T13:00:00Z",
-      "reset_str": "đặt lại hôm nay 20:00",
-      "remain_str": "Đã dùng 5% · Tuần: 99%"
+      "reset_iso": "2026-12-31T05:00:00Z",
+      "reset_str": "đặt lại 31/12 12:00",
+      "remain_str": "Đã dùng 1% · 5 giờ: 100%"
     },
     "buckets": [
       {
         "id": "claude-pro-5h",
         "window": "5h",
         "window_label": "Chu kỳ 5 giờ",
-        "percent": 95,
-        "used_percent": 5,
+        "percent": 100,
+        "used_percent": 0,
         "status": "Thoải mái",
-        "reset_iso": "2026-12-24T13:00:00Z",
-        "reset_str": "đặt lại hôm nay 20:00",
-        "remain_str": "còn 16 phút",
-        "sub_info": "đặt lại hôm nay 20:00 · còn 16 phút"
+        "reset_iso": "2026-12-24T18:00:00Z",
+        "reset_str": "đặt lại ngày mai 01:00",
+        "remain_str": "còn 4 giờ 45 phút",
+        "sub_info": "đặt lại ngày mai 01:00 · còn 4 giờ 45 phút"
       },
       {
         "id": "claude-pro-weekly",
@@ -162,8 +162,8 @@
         "status": "Thoải mái",
         "reset_iso": "2026-12-31T05:00:00Z",
         "reset_str": "đặt lại 31/12 12:00",
-        "remain_str": "còn 6 ngày 16 giờ",
-        "sub_info": "đặt lại 31/12 12:00 · còn 6 ngày 16 giờ"
+        "remain_str": "còn 6 ngày 15 giờ",
+        "sub_info": "đặt lại 31/12 12:00 · còn 6 ngày 15 giờ"
       }
     ]
   }
