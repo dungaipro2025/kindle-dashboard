@@ -2,9 +2,9 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json + claude /usage",
   "is_mock": false,
-  "updated_at": "07:04",
+  "updated_at": "07:34",
   "updated_date": "24/12/2026",
-  "updated_iso": "2026-12-24T07:04:51.271130+07:00",
+  "updated_iso": "2026-12-24T07:34:57.420046+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
     "percent": 58,
@@ -28,8 +28,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-29T14:19:39Z",
           "reset_str": "đặt lại 29/12 21:19",
-          "remain_str": "còn 5 ngày 14 giờ",
-          "sub_info": "đặt lại 29/12 21:19 · còn 5 ngày 14 giờ"
+          "remain_str": "còn 5 ngày 13 giờ",
+          "sub_info": "đặt lại 29/12 21:19 · còn 5 ngày 13 giờ"
         },
         {
           "id": "gemini-5h",
@@ -40,8 +40,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-24T01:20:07Z",
           "reset_str": "đặt lại hôm nay 08:20",
-          "remain_str": "còn 1 giờ 15 phút",
-          "sub_info": "đặt lại hôm nay 08:20 · còn 1 giờ 15 phút"
+          "remain_str": "còn 45 phút",
+          "sub_info": "đặt lại hôm nay 08:20 · còn 45 phút"
         }
       ]
     },
@@ -59,8 +59,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-24T09:58:56Z",
           "reset_str": "đặt lại hôm nay 16:58",
-          "remain_str": "còn 9 giờ 54 phút",
-          "sub_info": "đặt lại hôm nay 16:58 · còn 9 giờ 54 phút"
+          "remain_str": "còn 9 giờ 23 phút",
+          "sub_info": "đặt lại hôm nay 16:58 · còn 9 giờ 23 phút"
         },
         {
           "id": "3p-5h",
@@ -86,8 +86,8 @@
       "window_label": "Chu kỳ tuần",
       "reset_iso": "2026-12-29T14:19:39Z",
       "reset_str": "đặt lại 29/12 21:19",
-      "remain_str": "còn 5 ngày 14 giờ",
-      "sub_info": "đặt lại 29/12 21:19 · còn 5 ngày 14 giờ"
+      "remain_str": "còn 5 ngày 13 giờ",
+      "sub_info": "đặt lại 29/12 21:19 · còn 5 ngày 13 giờ"
     },
     {
       "name": "Gemini Models · 5 giờ",
@@ -97,8 +97,8 @@
       "window_label": "Chu kỳ 5 giờ",
       "reset_iso": "2026-12-24T01:20:07Z",
       "reset_str": "đặt lại hôm nay 08:20",
-      "remain_str": "còn 1 giờ 15 phút",
-      "sub_info": "đặt lại hôm nay 08:20 · còn 1 giờ 15 phút"
+      "remain_str": "còn 45 phút",
+      "sub_info": "đặt lại hôm nay 08:20 · còn 45 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
@@ -108,8 +108,8 @@
       "window_label": "Chu kỳ tuần",
       "reset_iso": "2026-12-24T09:58:56Z",
       "reset_str": "đặt lại hôm nay 16:58",
-      "remain_str": "còn 9 giờ 54 phút",
-      "sub_info": "đặt lại hôm nay 16:58 · còn 9 giờ 54 phút"
+      "remain_str": "còn 9 giờ 23 phút",
+      "sub_info": "đặt lại hôm nay 16:58 · còn 9 giờ 23 phút"
     },
     {
       "name": "Claude & GPT · 5 giờ",
@@ -128,9 +128,9 @@
     "plan_tier": "PRO",
     "source": "claude /usage",
     "is_mock": false,
-    "updated_at": "07:04",
+    "updated_at": "07:35",
     "updated_date": "24/12/2026",
-    "updated_iso": "2026-12-24T07:04:59.453039+07:00",
+    "updated_iso": "2026-12-24T07:35:05.590448+07:00",
     "main": {
       "label": "CÒN LẠI · TUẦN",
       "percent": 99,
@@ -148,10 +148,10 @@
         "percent": 100,
         "used_percent": 0,
         "status": "Thoải mái",
-        "reset_iso": "2026-12-24T05:00:00Z",
-        "reset_str": "đặt lại hôm nay 12:00",
-        "remain_str": "còn 4 giờ 55 phút",
-        "sub_info": "đặt lại hôm nay 12:00 · còn 4 giờ 55 phút"
+        "reset_iso": "2026-12-24T05:30:00Z",
+        "reset_str": "đặt lại hôm nay 12:30",
+        "remain_str": "còn 4 giờ 54 phút",
+        "sub_info": "đặt lại hôm nay 12:30 · còn 4 giờ 54 phút"
       },
       {
         "id": "claude-pro-weekly",
@@ -162,8 +162,8 @@
         "status": "Thoải mái",
         "reset_iso": "2026-12-24T05:00:00Z",
         "reset_str": "đặt lại hôm nay 12:00",
-        "remain_str": "còn 4 giờ 55 phút",
-        "sub_info": "đặt lại hôm nay 12:00 · còn 4 giờ 55 phút"
+        "remain_str": "còn 4 giờ 24 phút",
+        "sub_info": "đặt lại hôm nay 12:00 · còn 4 giờ 24 phút"
       }
     ]
   }
