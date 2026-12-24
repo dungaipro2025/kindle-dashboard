@@ -6,7 +6,7 @@ Kết hợp:
   - AI Quota: tách rõ 2 khung Antigravity (trên) & Claude Pro (dưới) khi chưa nối Lịch/Việc
   - Việc cần làm (checkbox bo tròn + badge Quá hạn) — tự hiện khi có dữ liệu thật
   - Lịch hôm nay — tự hiện khi có dữ liệu thật
-  - Câu tục ngữ / danh ngôn Việt Nam ở cuối trang
+  - Thời điểm cập nhật ở cuối trang
 """
 import os
 import datetime
@@ -41,17 +41,6 @@ FONT_BOLD = os.path.join(FONT_DIR, 'NotoSans-Bold.ttf')
 
 DAYS_VI = ['THỨ HAI', 'THỨ BA', 'THỨ TƯ', 'THỨ NĂM', 'THỨ SÁU', 'THỨ BẢY', 'CHỦ NHẬT']
 
-PROVERBS_VI = [
-    '“Học thầy không tày học bạn.” — Tục ngữ Việt Nam',
-    '“Đi một ngày đàng, học một sàng khôn.” — Tục ngữ Việt Nam',
-    '“Có công mài sắt, có ngày nên kim.” — Tục ngữ Việt Nam',
-    '“Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.” — Ca dao',
-    '“Chớ thấy sóng cả mà ngã tay chèo.” — Tục ngữ Việt Nam',
-    '“Biết người biết ta, trăm trận trăm thắng.” — Tục ngữ',
-    '“Việc hôm nay chớ để ngày mai.” — Danh ngôn',
-]
-
-
 def load_fonts():
     keys = [
         'top', 'clock', 'date_sub', 'lunar', 'temp', 'weather', 'aqi',
@@ -60,7 +49,7 @@ def load_fonts():
         'sub_card_title', 'sub_bucket_lbl', 'sub_bucket_pct', 'sub_bucket_sub',
         'bucket_lbl', 'bucket_pct', 'bucket_sub',
         'section', 'section_r', 'item', 'item_time', 'badge', 'badge_sm',
-        'quote', 'footer',
+        'footer',
         'day_big', 'date_big', 'card_hdr', 'col_title', 'q_lbl', 'q_pct', 'q_pct_big', 'q_remain', 'q_reset',
     ]
     try:
@@ -94,7 +83,6 @@ def load_fonts():
             'item_time':      ImageFont.truetype(FONT_BOLD, 32),
             'badge':          ImageFont.truetype(FONT_BOLD, 20),
             'badge_sm':       ImageFont.truetype(FONT_BOLD, 17),
-            'quote':          ImageFont.truetype(FONT_REGULAR, 27),
             'footer':         ImageFont.truetype(FONT_REGULAR, 23),
             'day_big':        ImageFont.truetype(FONT_BOLD, 70),
             'date_big':       ImageFont.truetype(FONT_BOLD, 38),
@@ -482,7 +470,7 @@ def render_dashboard():
     y += 20
 
     if not show_cal_tasks:
-        draw_expanded_quota(draw, fonts, quota, y, HEIGHT - 122, M)
+        draw_expanded_quota(draw, fonts, quota, y, HEIGHT - 76, M)
     else:
         # ── 3. KHỐI AI QUOTA (BỐ CỤC GỌN KHI CÓ LỊCH & VIỆC) ────────────────
         q_title = quota.get('title', 'Antigravity Quota').upper()
@@ -577,15 +565,10 @@ def render_dashboard():
                 draw.text((M + 130, y), title, font=fonts['item'], fill=color)
                 y += 48
 
-    # ── 6. FOOTER: TỤC NGỮ VIỆT NAM + TIMESTAMP ─────────────────────────────
-    quote = PROVERBS_VI[now.timetuple().tm_yday % len(PROVERBS_VI)]
-    draw.line([(M, HEIGHT - 108), (WIDTH - M, HEIGHT - 108)], fill=BORDER, width=2)
-    qw = draw.textlength(quote, font=fonts['quote'])
-    draw.text(((WIDTH - qw) / 2, HEIGHT - 92), quote, font=fonts['quote'], fill=GRAY_DARK)
-
+    # ── 6. FOOTER: THỜI ĐIỂM CẬP NHẬT ───────────────────────────────────────
     footer = f"Cập nhật {now.strftime('%H:%M · %d/%m/%Y')}"
-    fw = draw.textlength(footer, font=fonts['footer'])
-    draw.text(((WIDTH - fw) / 2, HEIGHT - 44), footer, font=fonts['footer'], fill=GRAY_MID)
+    fw = draw.textlength(footer, font=fonts['q_remain'])
+    draw.text(((WIDTH - fw) / 2, HEIGHT - 60), footer, font=fonts['q_remain'], fill=FG)
 
     # ── XUẤT ẢNH GRAYSCALE 4-BIT ────────────────────────────────────────────
     img_4bit = img.quantize(colors=16)
