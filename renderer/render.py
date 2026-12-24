@@ -2,7 +2,7 @@
 render.py — Dashboard E-ink 1072x1448 cho Kindle PPW3
 Kết hợp:
   - Header địa điểm (+ chừa góc trên phải cho Kindle in Pin & Wi-Fi trực tiếp)
-  - Giờ / Thứ Ngày Dương / Âm Lịch + Thời tiết & AQI (Open-Meteo TP.HCM)
+  - Thứ / Ngày Dương / Âm Lịch + Thời tiết & AQI (Open-Meteo TP.HCM)
   - AI Quota: tách rõ 2 khung Antigravity (trên) & Claude Pro (dưới) khi chưa nối Lịch/Việc
   - Việc cần làm (checkbox bo tròn + badge Quá hạn) — tự hiện khi có dữ liệu thật
   - Lịch hôm nay — tự hiện khi có dữ liệu thật
@@ -61,6 +61,7 @@ def load_fonts():
         'bucket_lbl', 'bucket_pct', 'bucket_sub',
         'section', 'section_r', 'item', 'item_time', 'badge', 'badge_sm',
         'quote', 'footer',
+        'day_big', 'date_big', 'card_hdr', 'col_title', 'q_lbl', 'q_pct', 'q_pct_big', 'q_remain', 'q_reset',
     ]
     try:
         return {
@@ -95,6 +96,15 @@ def load_fonts():
             'badge_sm':       ImageFont.truetype(FONT_BOLD, 17),
             'quote':          ImageFont.truetype(FONT_REGULAR, 27),
             'footer':         ImageFont.truetype(FONT_REGULAR, 23),
+            'day_big':        ImageFont.truetype(FONT_BOLD, 70),
+            'date_big':       ImageFont.truetype(FONT_BOLD, 38),
+            'card_hdr':       ImageFont.truetype(FONT_BOLD, 34),
+            'col_title':      ImageFont.truetype(FONT_BOLD, 32),
+            'q_lbl':          ImageFont.truetype(FONT_BOLD, 29),
+            'q_pct':          ImageFont.truetype(FONT_BOLD, 52),
+            'q_pct_big':      ImageFont.truetype(FONT_BOLD, 60),
+            'q_remain':       ImageFont.truetype(FONT_BOLD, 27),
+            'q_reset':        ImageFont.truetype(FONT_REGULAR, 27),
         }
     except Exception as e:
         print(f"[font] Lỗi tải font: {e}")
@@ -147,265 +157,111 @@ def _status_colors(status):
     return GRAY_LIGHT, FG
 
 
-def _short_sync_text(obj):
+def _card_note(obj):
+    """Ghi chú góc phải khung: nghĩa của các con số + thời điểm số liệu."""
     if obj.get('is_mock'):
         return 'dữ liệu mẫu'
     t = obj.get('updated_at') or ''
     d = obj.get('updated_date') or ''
-    if d and len(d) >= 5:
-        d = d[:5]  # DD/MM
-    if t and d:
-        return f"đồng bộ lúc {t} · {d}"
-    if t:
-        return f"đồng bộ lúc {t}"
-    return ''
+    if not t:
+        return '% còn lại'
+    if d and d != datetime.datetime.now(TIMEZONE).strftime('%d/%m/%Y'):
+        t = f"{t} {d[:5]}"
+    return f"% còn lại · lúc {t}"
+
+
+def _draw_card(draw, fonts, title, note, y, h, margin, pad_x):
+    """Khung bo tròn + tiêu đề. Trả về y bắt đầu của phần nội dung."""
+    draw.rounded_rectangle([(margin, y), (WIDTH - margin, y + h)], radius=20, fill=BG, outline=FG, width=3)
+    draw.text((margin + pad_x, y + 14), title, font=fonts['card_hdr'], fill=FG)
+    nw = draw.textlength(note, font=fonts['q_reset'])
+    draw.text((WIDTH - margin - pad_x - nw, y + 20), note, font=fonts['q_reset'], fill=GRAY_DARK)
+    line_y = y + 70
+    draw.line([(margin + pad_x, line_y), (WIDTH - margin - pad_x, line_y)], fill=BORDER, width=2)
+    return line_y + 2
+
+
+def _draw_bucket_head(draw, fonts, b, x, w, y, pct_font, label):
+    """Tên chu kỳ (trái) + % (phải); badge đen chỉ hiện khi sắp hết."""
+    pct = f"{b['percent']}%"
+    pw = draw.textlength(pct, font=pct_font)
+    draw.text((x + w, y), pct, font=pct_font, fill=FG, anchor='rs')
+    draw.text((x, y), label, font=fonts['q_lbl'], fill=FG, anchor='ls')
+    if b.get('status') == 'Sắp hết':
+        bx = x + draw.textlength(label, font=fonts['q_lbl']) + 12
+        if bx + 104 <= x + w - pw:
+            draw_badge(draw, bx, y - 25, 'Sắp hết', fonts['badge'], fill=FG, text_fill=BG, pad_x=11, pad_y=5)
+
+
+def _short_window(b):
+    return {'5h': '5 giờ', 'weekly': 'Tuần'}.get(b.get('window')) or b.get('window_label') or b.get('name') or 'Hạn mức'
 
 
 def draw_dual_quota(draw, fonts, quota, y_start, y_limit, margin):
     """
-    Vẽ 2 khung tách biệt rõ ràng khi đã nối cả Antigravity và Claude Pro:
-      - Khung 1 (trên): ANTIGRAVITY (hero trung bình tuần + 2 sub-card Gemini Models & Claude & GPT [Phụ])
-      - Khung 2 (dưới): CLAUDE PRO (hero còn lại + 2 thanh full-width 5 giờ & 7 ngày)
+    2 khung tách biệt: ANTIGRAVITY (2 cột model) và CLAUDE PRO (thanh full-width).
+    Mọi con số là % còn lại; không có số trung bình vì các hạn mức độc lập nhau.
     """
-    content_w = WIDTH - 2 * margin
     claude = quota['claude_pro']
-    gap_cards = 24
-    total_avail = y_limit - y_start
-
-    # Chiều cao 2 khung cân đối (Khung 1 cao hơn vì chứa 2 cột model)
-    agy_h = min(564, max(500, int((total_avail - gap_cards) * 0.56)))
-    claude_h = total_avail - gap_cards - agy_h
+    gap = 22
     pad_x = 26
-    inner_w = content_w - 2 * pad_x
+    total = y_limit - y_start - gap
+    agy_h = int(total * 0.56)
+    claude_h = total - agy_h
+    inner_x = margin + pad_x
+    inner_w = WIDTH - 2 * inner_x
 
-    # ════════════════════════════════════════════════════════════════════════
-    # KHUNG 1: ANTIGRAVITY
-    # ════════════════════════════════════════════════════════════════════════
-    y1 = y_start
-    draw.rounded_rectangle(
-        [(margin, y1), (WIDTH - margin, y1 + agy_h)],
-        radius=20, fill=BG, outline=FG, width=3,
-    )
-
-    cy = y1 + 18
-    draw.text((margin + pad_x, cy), 'ANTIGRAVITY', font=fonts['quota_hdr'], fill=FG)
-    sync_agy = _short_sync_text(quota)
-    if sync_agy:
-        sw = draw.textlength(sync_agy, font=fonts['card_sub'])
-        draw.text((WIDTH - margin - pad_x - sw, cy + 7), sync_agy, font=fonts['card_sub'], fill=GRAY_MID)
-
-    cy += 46
-    draw.line([(margin + pad_x, cy), (WIDTH - margin - pad_x, cy)], fill=GRAY_LIGHT, width=2)
-    cy += 12
-
-    # Hero gọn
-    main_q = quota['main']
-    pct_str = f"{main_q['percent']}%"
-    draw.text((margin + pad_x, cy - 8), pct_str, font=fonts['quota_med'], fill=FG)
-    pct_w = draw.textlength(pct_str, font=fonts['quota_med'])
-
-    info_x = max(margin + pad_x + 215, int(margin + pad_x + pct_w + 28))
-    info_max_w = (WIDTH - margin - pad_x) - info_x
-    label_txt = main_q.get('label', 'TRUNG BÌNH TUẦN')
-    draw.text((info_x, cy + 4), label_txt, font=fonts['quota_lbl'], fill=FG)
-
-    status_txt = main_q.get('status', '')
-    if status_txt:
-        lbl_w = draw.textlength(label_txt, font=fonts['quota_lbl'])
-        bf, bt = _status_colors(status_txt)
-        bx = info_x + lbl_w + 14
-        if bx + 125 <= WIDTH - margin - pad_x:
-            draw_badge(draw, bx, cy + 6, status_txt, fonts['badge'], fill=bf, text_fill=bt, pad_x=11, pad_y=4)
-
-    sub_y = cy + 42
-    line_parts = []
-    if main_q.get('remain_str'):
-        line_parts.append(main_q['remain_str'])
-    if main_q.get('reset_str'):
-        line_parts.append(f"Gần nhất: {main_q['reset_str']}")
-    if line_parts:
-        first_line = truncate_text(line_parts[0], fonts['quota_sub'], info_max_w, draw)
-        draw.text((info_x, sub_y), first_line, font=fonts['quota_sub'], fill=GRAY_DARK)
-        if len(line_parts) > 1:
-            second_line = truncate_text(line_parts[1], fonts['card_sub'], info_max_w, draw)
-            draw.text((info_x, sub_y + 30), second_line, font=fonts['card_sub'], fill=GRAY_MID)
-
-    cy += 106
-    draw_pill_bar(draw, margin + pad_x, cy, inner_w, 22, main_q['percent'], show_ticks=True, border_w=2)
-    cy += 38
-
-    # 2 sub-card song song: Gemini Models (chính) & Claude & GPT (Phụ của Antigravity)
+    # ── KHUNG 1: ANTIGRAVITY ────────────────────────────────────────────────
+    top = _draw_card(draw, fonts, 'ANTIGRAVITY', _card_note(quota), y_start, agy_h, margin, pad_x)
+    bottom = y_start + agy_h
     groups = (quota.get('groups') or [])[:2]
-    if groups:
-        sub_gap = 20
-        sub_w = (inner_w - sub_gap) // 2
-        sub_h = (y1 + agy_h - 22) - cy
-        for idx, g in enumerate(groups):
-            sx = margin + pad_x + idx * (sub_w + sub_gap)
-            draw.rounded_rectangle(
-                [(sx, cy), (sx + sub_w, cy + sub_h)],
-                radius=14, fill=BG, outline=BORDER, width=2,
-            )
-
-            spad_x = 18
-            s_inner_w = sub_w - 2 * spad_x
-            sy = cy + 14
-
-            g_name = g.get('name', 'Models')
-            raw_lower = (g.get('raw_name') or g_name).lower()
-            is_secondary = ('claude' in raw_lower or 'gpt' in raw_lower or '3p' in raw_lower)
-
-            g_title = truncate_text(g_name, fonts['sub_card_title'], s_inner_w - (86 if is_secondary else 64), draw)
-            draw.text((sx + spad_x, sy), g_title, font=fonts['sub_card_title'], fill=FG)
-
-            if is_secondary:
-                tag_txt = 'PHỤ'
-                tag_tw = draw.textlength(tag_txt, font=fonts['badge_sm'])
-                draw_badge(
-                    draw, sx + sub_w - spad_x - tag_tw - 20, sy + 2,
-                    tag_txt, fonts['badge_sm'],
-                    fill=GRAY_LIGHT, text_fill=FG, pad_x=10, pad_y=4,
-                )
+    col_gap = 56
+    col_w = (inner_w - col_gap * (len(groups) - 1)) // max(1, len(groups))
+    for i, g in enumerate(groups):
+        x = inner_x + i * (col_w + col_gap)
+        if i:
+            lx = x - col_gap // 2
+            draw.line([(lx, top + 20), (lx, bottom - 24)], fill=BORDER, width=2)
+        title = truncate_text(g.get('name', 'Models'), fonts['col_title'], col_w, draw)
+        draw.text((x, top + 14), title, font=fonts['col_title'], fill=FG)
+        buckets = g.get('buckets', [])[:2]
+        y0 = top + 66
+        slot = (bottom - 12 - y0) // max(1, len(buckets))
+        for k, b in enumerate(buckets):
+            base = y0 + k * slot + 48
+            _draw_bucket_head(draw, fonts, b, x, col_w, base, fonts['q_pct'], _short_window(b))
+            draw_pill_bar(draw, x, base + 16, col_w, 28, b['percent'], border_w=3)
+            if b.get('remain_str'):
+                lines = [(b['remain_str'], 'q_remain'), (b.get('reset_str', ''), 'q_reset')]
             else:
-                lbl_c = 'Chính'
-                lc_w = draw.textlength(lbl_c, font=fonts['sub_bucket_sub'])
-                draw.text((sx + sub_w - spad_x - lc_w, sy + 5), lbl_c, font=fonts['sub_bucket_sub'], fill=GRAY_MID)
+                lines = [(b.get('reset_str', ''), 'q_reset')]
+            ty = base + 52
+            for txt, f in lines:
+                draw.text((x, ty), truncate_text(txt, fonts[f], col_w, draw), font=fonts[f], fill=FG)
+                ty += 35
 
-            sy += 44
-            draw.line([(sx + spad_x, sy), (sx + sub_w - spad_x, sy)], fill=GRAY_LIGHT, width=2)
-            sy += 14
-
-            buckets = g.get('buckets', [])[:2]
-            if buckets:
-                b_slot = (cy + sub_h - 10 - sy) // len(buckets)
-                for b_idx, b in enumerate(buckets):
-                    win_lbl = b.get('window_label') or b.get('name') or 'Hạn mức'
-                    draw.text((sx + spad_x, sy), win_lbl, font=fonts['sub_bucket_lbl'], fill=FG)
-                    bp_str = f"{b['percent']}%"
-                    bp_w = draw.textlength(bp_str, font=fonts['sub_bucket_pct'])
-                    draw.text((sx + sub_w - spad_x - bp_w, sy - 2), bp_str, font=fonts['sub_bucket_pct'], fill=FG)
-
-                    bar_y = sy + 34
-                    draw_pill_bar(draw, sx + spad_x, bar_y, s_inner_w, 18, b['percent'], show_ticks=False, border_w=2)
-
-                    rst_txt = b.get('sub_info') or b.get('reset_str') or ''
-                    if rst_txt:
-                        rst_txt = truncate_text(rst_txt, fonts['sub_bucket_sub'], s_inner_w, draw)
-                        draw.text((sx + spad_x, bar_y + 24), rst_txt, font=fonts['sub_bucket_sub'], fill=GRAY_DARK)
-
-                    sy += b_slot
-                    if b_idx < len(buckets) - 1:
-                        draw.line([(sx + spad_x, sy - 10), (sx + sub_w - spad_x, sy - 10)], fill=GRAY_LIGHT, width=1)
-
-    # ════════════════════════════════════════════════════════════════════════
-    # KHUNG 2: CLAUDE PRO (TÀI KHOẢN RIÊNG)
-    # ════════════════════════════════════════════════════════════════════════
-    y2 = y1 + agy_h + gap_cards
-    draw.rounded_rectangle(
-        [(margin, y2), (WIDTH - margin, y2 + claude_h)],
-        radius=20, fill=BG, outline=FG, width=3,
-    )
-
-    cy = y2 + 18
+    # ── KHUNG 2: CLAUDE PRO ─────────────────────────────────────────────────
+    y2 = bottom + gap
     c_title = (claude.get('title') or 'CLAUDE PRO').upper()
-    draw.text((margin + pad_x, cy), c_title, font=fonts['quota_hdr'], fill=FG)
-    ct_w = draw.textlength(c_title, font=fonts['quota_hdr'])
-
-    tier = (claude.get('plan_tier') or 'PRO').strip().upper()
-    if tier and tier not in c_title:
-        draw_badge(
-            draw, margin + pad_x + ct_w + 14, cy + 2,
-            tier, fonts['badge'], fill=FG, text_fill=BG, pad_x=12, pad_y=4,
-        )
-    elif tier == 'PRO':
-        draw_badge(
-            draw, margin + pad_x + ct_w + 14, cy + 2,
-            'RIÊNG', fonts['badge'], fill=FG, text_fill=BG, pad_x=12, pad_y=4,
-        )
-
-    sync_c = _short_sync_text(claude)
-    if sync_c:
-        sc_w = draw.textlength(sync_c, font=fonts['card_sub'])
-        draw.text((WIDTH - margin - pad_x - sc_w, cy + 7), sync_c, font=fonts['card_sub'], fill=GRAY_MID)
-
-    cy += 46
-    draw.line([(margin + pad_x, cy), (WIDTH - margin - pad_x, cy)], fill=GRAY_LIGHT, width=2)
-    cy += 12
-
-    # Hero Claude Pro
-    c_main = claude.get('main') or {}
-    c_pct = c_main.get('percent', 0)
-    c_pct_str = f"{c_pct}%"
-    draw.text((margin + pad_x, cy - 8), c_pct_str, font=fonts['quota_med'], fill=FG)
-    cp_w = draw.textlength(c_pct_str, font=fonts['quota_med'])
-
-    c_info_x = max(margin + pad_x + 215, int(margin + pad_x + cp_w + 28))
-    c_info_max_w = (WIDTH - margin - pad_x) - c_info_x
-    c_lbl = c_main.get('label', 'CÒN LẠI')
-    draw.text((c_info_x, cy + 4), c_lbl, font=fonts['quota_lbl'], fill=FG)
-
-    c_status = c_main.get('status', '')
-    if c_status:
-        cl_w = draw.textlength(c_lbl, font=fonts['quota_lbl'])
-        bf, bt = _status_colors(c_status)
-        bx = c_info_x + cl_w + 14
-        if bx + 125 <= WIDTH - margin - pad_x:
-            draw_badge(draw, bx, cy + 6, c_status, fonts['badge'], fill=bf, text_fill=bt, pad_x=11, pad_y=4)
-
-    c_sub_y = cy + 42
-    if c_main.get('remain_str'):
-        draw.text(
-            (c_info_x, c_sub_y),
-            truncate_text(c_main['remain_str'], fonts['quota_sub'], c_info_max_w, draw),
-            font=fonts['quota_sub'], fill=GRAY_DARK,
-        )
-    if c_main.get('reset_str'):
-        draw.text(
-            (c_info_x, c_sub_y + 30),
-            truncate_text(f"Gần nhất: {c_main['reset_str']}", fonts['card_sub'], c_info_max_w, draw),
-            font=fonts['card_sub'], fill=GRAY_MID,
-        )
-
-    cy += 104
-    draw.line([(margin + pad_x, cy), (WIDTH - margin - pad_x, cy)], fill=GRAY_LIGHT, width=2)
-    cy += 16
-
-    # Các thanh full-width của Claude Pro (5 giờ & 7 ngày, hỗ trợ tới 3 bucket)
-    c_buckets = (claude.get('buckets') or [])[:3]
-    if c_buckets:
-        avail_cb = (y2 + claude_h - 14) - cy
-        cb_slot = avail_cb // len(c_buckets)
-        for b_idx, b in enumerate(c_buckets):
-            win_lbl = b.get('window_label') or b.get('name') or 'Hạn mức'
-            draw.text((margin + pad_x, cy), win_lbl, font=fonts['bucket_lbl'], fill=FG)
-
-            b_status = b.get('status', '')
-            if b_status:
-                wl_w = draw.textlength(win_lbl, font=fonts['bucket_lbl'])
-                bf, bt = _status_colors(b_status)
-                draw_badge(draw, margin + pad_x + wl_w + 14, cy + 3, b_status, fonts['badge'], fill=bf, text_fill=bt, pad_x=10, pad_y=4)
-
-            bp_str = f"{b['percent']}%"
-            bp_w = draw.textlength(bp_str, font=fonts['bucket_pct'])
-            draw.text((WIDTH - margin - pad_x - bp_w, cy - 4), bp_str, font=fonts['bucket_pct'], fill=FG)
-
-            bar_y = cy + 38
-            bar_h = 24 if len(c_buckets) <= 2 else 18
-            draw_pill_bar(draw, margin + pad_x, bar_y, inner_w, bar_h, b['percent'], show_ticks=True, border_w=3 if bar_h >= 22 else 2)
-
-            sub_parts = []
-            if b.get('sub_info'):
-                sub_parts.append(b['sub_info'])
-            used_p = b.get('used_percent')
-            if used_p is not None and used_p > 0:
-                sub_parts.append(f"đã dùng {used_p}%")
-            if sub_parts:
-                sub_txt = truncate_text(' · '.join(sub_parts), fonts['bucket_sub'], inner_w, draw)
-                draw.text((margin + pad_x, bar_y + bar_h + 7), sub_txt, font=fonts['bucket_sub'], fill=GRAY_DARK)
-
-            cy += cb_slot
-            if b_idx < len(c_buckets) - 1:
-                draw.line([(margin + pad_x, cy - 12), (WIDTH - margin - pad_x, cy - 12)], fill=GRAY_LIGHT, width=1)
+    top = _draw_card(draw, fonts, c_title, _card_note(claude), y2, claude_h, margin, pad_x)
+    buckets = (claude.get('buckets') or [])[:3]
+    y0 = top + 8
+    slot = (y2 + claude_h - 10 - y0) // max(1, len(buckets))
+    tight = len(buckets) > 2
+    for k, b in enumerate(buckets):
+        base = y0 + k * slot + (40 if tight else 56)
+        pct_font = fonts['q_lbl'] if tight else fonts['q_pct_big']
+        _draw_bucket_head(draw, fonts, b, inner_x, inner_w, base, pct_font, _short_window(b))
+        bar_h = 16 if tight else 32
+        draw_pill_bar(draw, inner_x, base + (8 if tight else 16), inner_w, bar_h, b['percent'], border_w=3)
+        ty = base + bar_h + (8 if tight else 23)
+        x = inner_x
+        if b.get('remain_str'):
+            draw.text((x, ty), b['remain_str'], font=fonts['q_remain'], fill=FG)
+            x += draw.textlength(b['remain_str'], font=fonts['q_remain'])
+            draw.text((x, ty), f" · {b.get('reset_str', '')}", font=fonts['q_reset'], fill=FG)
+        else:
+            draw.text((x, ty), b.get('reset_str', ''), font=fonts['q_reset'], fill=FG)
 
 
 def draw_expanded_quota(draw, fonts, quota, y_start, y_limit, margin):
@@ -597,28 +453,28 @@ def render_dashboard():
     y_top = 82
     col_mid = 540
 
-    # Trái: Giờ + Thứ Ngày + Âm lịch
-    draw.text((M, y_top - 8), now.strftime('%H:%M'), font=fonts['clock'], fill=FG)
-    date_line = f"{DAYS_VI[now.weekday()]}, {now.strftime('%d/%m/%Y')}"
-    draw.text((M, y_top + 92), date_line, font=fonts['date_sub'], fill=FG)
+    # Trái: Thứ + ngày dương + âm lịch (không vẽ giờ: ảnh tĩnh nên giờ luôn bị trễ)
+    draw.text((M, y_top - 8), DAYS_VI[now.weekday()], font=fonts['day_big'], fill=FG)
+    draw.text((M, y_top + 88), now.strftime('%d/%m/%Y'), font=fonts['date_big'], fill=FG)
     leap_txt = " (Nhuận)" if lunar['leap'] else ""
-    lunar_line = f"Âm lịch: {lunar['day']:02d}/{lunar['month']:02d}{leap_txt} · {lunar['can_chi_year']}"
-    draw.text((M, y_top + 132), lunar_line, font=fonts['lunar'], fill=GRAY_DARK)
+    lunar_line = f"Âm lịch {lunar['day']:02d}/{lunar['month']:02d}{leap_txt} · {lunar['can_chi_year']}"
+    draw.text((M, y_top + 146), lunar_line, font=fonts['q_reset'], fill=FG)
 
     # Vạch dọc ngăn cách
-    draw.line([(col_mid - 20, y_top + 6), (col_mid - 20, y_top + 170)], fill=BORDER, width=2)
+    draw.line([(col_mid - 20, y_top + 6), (col_mid - 20, y_top + 184)], fill=BORDER, width=2)
 
-    # Phải: Nhiệt độ lớn + Tình trạng + Độ ẩm + AQI
-    temp_str = f"{weather['temp']}°C"
-    draw.text((col_mid, y_top - 4), temp_str, font=fonts['temp'], fill=FG)
-    w_desc = f"{weather['condition']} · Ẩm {weather['humidity']}%"
-    draw.text((col_mid, y_top + 84), w_desc, font=fonts['weather'], fill=FG)
-    range_str = f"Thấp {weather['temp_min']}° · Cao {weather['temp_max']}°"
-    draw.text((col_mid, y_top + 120), range_str, font=fonts['weather'], fill=GRAY_DARK)
-
+    # Phải: Nhiệt độ + thấp/cao, tình trạng, AQI
+    temp = weather['temp']
+    temp_str = f"{temp if isinstance(temp, str) else int(temp + 0.5)}°C"
+    draw.text((col_mid, y_top - 8), temp_str, font=fonts['day_big'], fill=FG)
+    rx = col_mid + draw.textlength(temp_str, font=fonts['day_big']) + 28
+    draw.text((rx, y_top + 8), f"Cao {weather['temp_max']}°", font=fonts['q_reset'], fill=FG)
+    draw.text((rx, y_top + 42), f"Thấp {weather['temp_min']}°", font=fonts['q_reset'], fill=FG)
+    w_desc = truncate_text(f"{weather['condition']} · Ẩm {weather['humidity']}%", fonts['q_reset'], WIDTH - M - col_mid, draw)
+    draw.text((col_mid, y_top + 94), w_desc, font=fonts['q_reset'], fill=FG)
     if weather['aqi'] is not None:
         aqi_txt = f"AQI {weather['aqi']} · {weather['aqi_label']}"
-        draw_badge(draw, col_mid, y_top + 156, aqi_txt, fonts['aqi'], fill=GRAY_LIGHT, text_fill=FG, pad_x=14, pad_y=5)
+        draw_badge(draw, col_mid, y_top + 144, aqi_txt, fonts['aqi'], fill=GRAY_LIGHT, text_fill=FG, pad_x=14, pad_y=6)
 
     y = y_top + 206
     draw.line([(M, y), (WIDTH - M, y)], fill=FG, width=3)
