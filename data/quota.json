@@ -2,9 +2,9 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json + claude /usage",
   "is_mock": false,
-  "updated_at": "11:51",
+  "updated_at": "12:21",
   "updated_date": "25/12/2026",
-  "updated_iso": "2026-12-25T11:51:12.944099+07:00",
+  "updated_iso": "2026-12-25T12:21:22.678986+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
     "percent": 100,
@@ -28,8 +28,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-29T14:19:39Z",
           "reset_str": "đặt lại 29/12 21:19",
-          "remain_str": "còn 4 ngày 9 giờ",
-          "sub_info": "đặt lại 29/12 21:19 · còn 4 ngày 9 giờ"
+          "remain_str": "còn 4 ngày 8 giờ",
+          "sub_info": "đặt lại 29/12 21:19 · còn 4 ngày 8 giờ"
         },
         {
           "id": "gemini-5h",
@@ -38,10 +38,10 @@
           "window_label": "Chu kỳ 5 giờ",
           "percent": 100,
           "status": "Thoải mái",
-          "reset_iso": "2026-12-25T09:51:12Z",
-          "reset_str": "đặt lại hôm nay 16:51",
+          "reset_iso": "2026-12-25T10:21:21Z",
+          "reset_str": "đặt lại hôm nay 17:21",
           "remain_str": "còn 4 giờ 59 phút",
-          "sub_info": "đặt lại hôm nay 16:51 · còn 4 giờ 59 phút"
+          "sub_info": "đặt lại hôm nay 17:21 · còn 4 giờ 59 phút"
         }
       ]
     },
@@ -86,8 +86,8 @@
       "window_label": "Chu kỳ tuần",
       "reset_iso": "2026-12-29T14:19:39Z",
       "reset_str": "đặt lại 29/12 21:19",
-      "remain_str": "còn 4 ngày 9 giờ",
-      "sub_info": "đặt lại 29/12 21:19 · còn 4 ngày 9 giờ"
+      "remain_str": "còn 4 ngày 8 giờ",
+      "sub_info": "đặt lại 29/12 21:19 · còn 4 ngày 8 giờ"
     },
     {
       "name": "Gemini Models · 5 giờ",
@@ -95,10 +95,10 @@
       "status": "Thoải mái",
       "window": "5h",
       "window_label": "Chu kỳ 5 giờ",
-      "reset_iso": "2026-12-25T09:51:12Z",
-      "reset_str": "đặt lại hôm nay 16:51",
+      "reset_iso": "2026-12-25T10:21:21Z",
+      "reset_str": "đặt lại hôm nay 17:21",
       "remain_str": "còn 4 giờ 59 phút",
-      "sub_info": "đặt lại hôm nay 16:51 · còn 4 giờ 59 phút"
+      "sub_info": "đặt lại hôm nay 17:21 · còn 4 giờ 59 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
@@ -128,30 +128,30 @@
     "plan_tier": "PRO",
     "source": "claude /usage",
     "is_mock": false,
-    "updated_at": "11:51",
+    "updated_at": "12:21",
     "updated_date": "25/12/2026",
-    "updated_iso": "2026-12-25T11:51:21.049368+07:00",
+    "updated_iso": "2026-12-25T12:21:31.045550+07:00",
     "main": {
-      "label": "CÒN LẠI · 5 GIỜ",
-      "percent": 88,
-      "used_percent": 12,
+      "label": "CÒN LẠI · TUẦN",
+      "percent": 96,
+      "used_percent": 4,
       "status": "Thoải mái",
-      "reset_iso": "2026-12-25T05:10:00Z",
-      "reset_str": "đặt lại hôm nay 12:10",
-      "remain_str": "Đã dùng 12% · Tuần: 96%"
+      "reset_iso": "2026-12-31T05:00:00Z",
+      "reset_str": "đặt lại 31/12 12:00",
+      "remain_str": "Đã dùng 4% · 5 giờ: 100%"
     },
     "buckets": [
       {
         "id": "claude-pro-5h",
         "window": "5h",
         "window_label": "Chu kỳ 5 giờ",
-        "percent": 88,
-        "used_percent": 12,
+        "percent": 100,
+        "used_percent": 0,
         "status": "Thoải mái",
-        "reset_iso": "2026-12-25T05:10:00Z",
-        "reset_str": "đặt lại hôm nay 12:10",
-        "remain_str": "còn 18 phút",
-        "sub_info": "đặt lại hôm nay 12:10 · còn 18 phút"
+        "reset_iso": "2026-12-25T10:10:00Z",
+        "reset_str": "đặt lại hôm nay 17:10",
+        "remain_str": "còn 4 giờ 48 phút",
+        "sub_info": "đặt lại hôm nay 17:10 · còn 4 giờ 48 phút"
       },
       {
         "id": "claude-pro-weekly",
@@ -162,8 +162,8 @@
         "status": "Thoải mái",
         "reset_iso": "2026-12-31T05:00:00Z",
         "reset_str": "đặt lại 31/12 12:00",
-        "remain_str": "còn 6 ngày",
-        "sub_info": "đặt lại 31/12 12:00 · còn 6 ngày"
+        "remain_str": "còn 5 ngày 23 giờ",
+        "sub_info": "đặt lại 31/12 12:00 · còn 5 ngày 23 giờ"
       }
     ]
   }
