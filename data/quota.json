@@ -2,9 +2,9 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json + claude /usage",
   "is_mock": false,
-  "updated_at": "13:22",
+  "updated_at": "13:52",
   "updated_date": "27/12/2026",
-  "updated_iso": "2026-12-27T13:22:32.792585+07:00",
+  "updated_iso": "2026-12-27T13:52:50.752072+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
     "percent": 76,
@@ -40,8 +40,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-27T08:25:56Z",
           "reset_str": "đặt lại hôm nay 15:25",
-          "remain_str": "còn 2 giờ 3 phút",
-          "sub_info": "đặt lại hôm nay 15:25 · còn 2 giờ 3 phút"
+          "remain_str": "còn 1 giờ 33 phút",
+          "sub_info": "đặt lại hôm nay 15:25 · còn 1 giờ 33 phút"
         }
       ]
     },
@@ -97,8 +97,8 @@
       "window_label": "Chu kỳ 5 giờ",
       "reset_iso": "2026-12-27T08:25:56Z",
       "reset_str": "đặt lại hôm nay 15:25",
-      "remain_str": "còn 2 giờ 3 phút",
-      "sub_info": "đặt lại hôm nay 15:25 · còn 2 giờ 3 phút"
+      "remain_str": "còn 1 giờ 33 phút",
+      "sub_info": "đặt lại hôm nay 15:25 · còn 1 giờ 33 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
@@ -128,9 +128,9 @@
     "plan_tier": "PRO",
     "source": "claude /usage",
     "is_mock": false,
-    "updated_at": "13:22",
+    "updated_at": "13:52",
     "updated_date": "27/12/2026",
-    "updated_iso": "2026-12-27T13:22:40.456322+07:00",
+    "updated_iso": "2026-12-27T13:52:58.454497+07:00",
     "main": {
       "label": "CÒN LẠI · TUẦN",
       "percent": 84,
@@ -148,10 +148,10 @@
         "percent": 100,
         "used_percent": 0,
         "status": "Thoải mái",
-        "reset_iso": "2026-12-27T11:20:00Z",
-        "reset_str": "đặt lại hôm nay 18:20",
+        "reset_iso": "2026-12-27T11:50:00Z",
+        "reset_str": "đặt lại hôm nay 18:50",
         "remain_str": "còn 4 giờ 57 phút",
-        "sub_info": "đặt lại hôm nay 18:20 · còn 4 giờ 57 phút"
+        "sub_info": "đặt lại hôm nay 18:50 · còn 4 giờ 57 phút"
       },
       {
         "id": "claude-pro-weekly",
