@@ -2,9 +2,9 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json + claude /usage",
   "is_mock": false,
-  "updated_at": "00:48",
+  "updated_at": "01:18",
   "updated_date": "31/12/2026",
-  "updated_iso": "2026-12-31T00:48:22.429735+07:00",
+  "updated_iso": "2026-12-31T01:18:32.289832+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
     "percent": 98,
@@ -40,8 +40,8 @@
           "status": "Thoải mái",
           "reset_iso": "2026-12-30T18:21:38Z",
           "reset_str": "đặt lại hôm nay 01:21",
-          "remain_str": "còn 33 phút",
-          "sub_info": "đặt lại hôm nay 01:21 · còn 33 phút"
+          "remain_str": "còn 3 phút",
+          "sub_info": "đặt lại hôm nay 01:21 · còn 3 phút"
         }
       ]
     },
@@ -97,8 +97,8 @@
       "window_label": "Chu kỳ 5 giờ",
       "reset_iso": "2026-12-30T18:21:38Z",
       "reset_str": "đặt lại hôm nay 01:21",
-      "remain_str": "còn 33 phút",
-      "sub_info": "đặt lại hôm nay 01:21 · còn 33 phút"
+      "remain_str": "còn 3 phút",
+      "sub_info": "đặt lại hôm nay 01:21 · còn 3 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
@@ -128,9 +128,9 @@
     "plan_tier": "PRO",
     "source": "claude /usage",
     "is_mock": false,
-    "updated_at": "00:48",
+    "updated_at": "01:18",
     "updated_date": "31/12/2026",
-    "updated_iso": "2026-12-31T00:48:30.166427+07:00",
+    "updated_iso": "2026-12-31T01:18:40.435516+07:00",
     "main": {
       "label": "CÒN LẠI · TUẦN",
       "percent": 58,
@@ -148,10 +148,10 @@
         "percent": 100,
         "used_percent": 0,
         "status": "Thoải mái",
-        "reset_iso": "2026-12-30T22:40:00Z",
-        "reset_str": "đặt lại hôm nay 05:40",
+        "reset_iso": "2026-12-30T23:10:00Z",
+        "reset_str": "đặt lại hôm nay 06:10",
         "remain_str": "còn 4 giờ 51 phút",
-        "sub_info": "đặt lại hôm nay 05:40 · còn 4 giờ 51 phút"
+        "sub_info": "đặt lại hôm nay 06:10 · còn 4 giờ 51 phút"
       },
       {
         "id": "claude-pro-weekly",
@@ -162,8 +162,8 @@
         "status": "Thoải mái",
         "reset_iso": "2026-12-31T05:00:00Z",
         "reset_str": "đặt lại hôm nay 12:00",
-        "remain_str": "còn 11 giờ 11 phút",
-        "sub_info": "đặt lại hôm nay 12:00 · còn 11 giờ 11 phút"
+        "remain_str": "còn 10 giờ 41 phút",
+        "sub_info": "đặt lại hôm nay 12:00 · còn 10 giờ 41 phút"
       }
     ]
   }
