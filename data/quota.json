@@ -2,9 +2,9 @@
   "title": "Antigravity Quota",
   "source": "agy usage --json + claude /usage",
   "is_mock": false,
-  "updated_at": "03:21",
+  "updated_at": "03:51",
   "updated_date": "02/01/2027",
-  "updated_iso": "2027-01-02T03:21:22.255542+07:00",
+  "updated_iso": "2027-01-02T03:51:31.886702+07:00",
   "main": {
     "label": "TRUNG BÌNH TUẦN",
     "percent": 98,
@@ -38,10 +38,10 @@
           "window_label": "Chu kỳ 5 giờ",
           "percent": 100,
           "status": "Thoải mái",
-          "reset_iso": "2027-01-02T01:21:21Z",
-          "reset_str": "đặt lại hôm nay 08:21",
+          "reset_iso": "2027-01-02T01:51:31Z",
+          "reset_str": "đặt lại hôm nay 08:51",
           "remain_str": "còn 4 giờ 59 phút",
-          "sub_info": "đặt lại hôm nay 08:21 · còn 4 giờ 59 phút"
+          "sub_info": "đặt lại hôm nay 08:51 · còn 4 giờ 59 phút"
         }
       ]
     },
@@ -95,10 +95,10 @@
       "status": "Thoải mái",
       "window": "5h",
       "window_label": "Chu kỳ 5 giờ",
-      "reset_iso": "2027-01-02T01:21:21Z",
-      "reset_str": "đặt lại hôm nay 08:21",
+      "reset_iso": "2027-01-02T01:51:31Z",
+      "reset_str": "đặt lại hôm nay 08:51",
       "remain_str": "còn 4 giờ 59 phút",
-      "sub_info": "đặt lại hôm nay 08:21 · còn 4 giờ 59 phút"
+      "sub_info": "đặt lại hôm nay 08:51 · còn 4 giờ 59 phút"
     },
     {
       "name": "Claude & GPT · Tuần",
@@ -128,9 +128,9 @@
     "plan_tier": "PRO",
     "source": "claude /usage",
     "is_mock": false,
-    "updated_at": "03:21",
+    "updated_at": "03:51",
     "updated_date": "02/01/2027",
-    "updated_iso": "2027-01-02T03:21:30.030989+07:00",
+    "updated_iso": "2027-01-02T03:51:41.617694+07:00",
     "main": {
       "label": "CÒN LẠI · 5 GIỜ",
       "percent": 95,
@@ -150,8 +150,8 @@
         "status": "Thoải mái",
         "reset_iso": "2027-01-01T21:10:00Z",
         "reset_str": "đặt lại hôm nay 04:10",
-        "remain_str": "còn 48 phút",
-        "sub_info": "đặt lại hôm nay 04:10 · còn 48 phút"
+        "remain_str": "còn 18 phút",
+        "sub_info": "đặt lại hôm nay 04:10 · còn 18 phút"
       },
       {
         "id": "claude-pro-weekly",
